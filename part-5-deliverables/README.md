@@ -109,9 +109,11 @@ search paths, and no public execute grants. The SQL Editor/database owner can
 work with the course data. Future staff/client application access requires an
 explicit role/policy design; the current database does not create an end-user UI.
 
-The connected Supabase account returned no projects during implementation.
-Local PostgreSQL verification is separate from hosted deployment. A course
-project must be available before these scripts can be applied and verified there.
+The school Supabase project is running the schema and operations on PostgreSQL
+17.12. Hosted verification on November 28, 2026 found seven tables with row-level
+security enabled and 19 functions. It verified checkout, return, late fees,
+hold pickup, notice generation and duplicate checkout rejection. The smoke
+test rolled back its rows and left all seven tables empty for the final seed.
 
 ## References
 
