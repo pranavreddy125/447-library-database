@@ -82,7 +82,7 @@ INSERT INTO seed_memberships (name, membership_type_id)
 SELECT '{name}', membership_type_id
 FROM new_membership;
 """)
-    
+
 # Sample first names
 first_names = [
     "James", "Michael", "Daniel", "David", "Alex",
@@ -133,7 +133,7 @@ INSERT INTO seed_clients (seed_number, client_id)
 SELECT {i + 1}, client_id
 FROM new_client;
 """)
-    
+
 # Sample books: title, author, publication year, genre
 books = [
     ("The Great Gatsby", "F. Scott Fitzgerald", 1925, "Fiction"),
@@ -227,7 +227,7 @@ INSERT INTO seed_items (seed_number, item_id)
 SELECT {i + 21}, item_id
 FROM new_item;
 """)
-    
+
 # Sample magazine titles
 magazines = [
     "National Geographic",

@@ -113,18 +113,18 @@ part-5-deliverables/evidence/data_validation/validation_queries.sql
 
 Execute the generated queries in the Supabase SQL Editor to validate the dataset. The consolidated query at the bottom of the file provides the expected count, actual count, and PASS or FAIL result for each check.
 
-The consolidated validation report contains 40 checks:
+The consolidated validation report contains 41 checks:
 
 | Validation Category | Number of Checks |
 |---|---:|
-| Record counts | 8 |
+| Record counts | 9 |
 | Database integrity | 4 |
 | Data scenarios | 16 |
 | References | 5 |
 | Dates | 2 |
 | Late-fee calculations | 2 |
 | Linked states | 3 |
-| **Total** | **40** |
+| **Total** | **41** |
 
 ## 6. Database Integrity and Business Rules
 
@@ -198,18 +198,18 @@ The corrected seed was successfully loaded and validated.
 
 ## 9. Validation Results
 
-All 40 consolidated validation checks passed during testing.
+All 41 consolidated validation checks passed during testing.
 
 | Result | Count |
 |---|---:|
-| Passed | 40 |
+| Passed | 41 |
 | Failed | 0 |
 
 The seed SQL was also tested using a rollback transaction before permanently loading the dataset into Supabase. The rollback was verified by confirming that all seven tables remained empty following the test.
 
 The final dataset was then successfully loaded with 223 records.
 
-Validation evidence is stored in the `evidence/data_validation/` directory.
+The validation SQL reports the expected and actual results for each check.
 
 ## 10. Final Data Handoff
 
@@ -245,7 +245,7 @@ Expected results for the unchanged seed dataset:
 
 - 223 total database records.
 - All seven tables populated.
-- 40 passing validation checks.
+- 41 passing validation checks.
 - Zero failed validation checks.
 
 The validator generates SQL for execution against the database rather than establishing a direct database connection. Package E must execute the generated SQL as part of its full validation run.
@@ -258,5 +258,4 @@ The seed requires an empty library database before loading.
 - [Data validator](../../scripts/validate_seed.py)
 - [Generated seed SQL](../../sql/04_seed.sql)
 - [Validation queries](../../evidence/data_validation/validation_queries.sql)
-- [Validation evidence](../../evidence/data_validation/)
-- [Database contract](../database_contract.md)
+- [Database setup](../../README.md)
