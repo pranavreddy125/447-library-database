@@ -1,14 +1,14 @@
 Part 5 reproducible seed validation
-Run timestamp (UTC): 2026-12-06T00:35:33.763149+00:00
-Database: part5_test_dani
-PostgreSQL server version: 18.7
-Tested Git commit: 90a447d443b28161b1c9004eea462360478c92ae
-Git worktree state: dirty
+Run timestamp (UTC): 2026-12-06T11:25:25.666937+00:00
+Database: part5_test_archive
+PostgreSQL server version: 17.11
+Tested Git commit: source archive
+Git worktree state: not available
 Expected row counts: membership_type=3, client=50, library_item=60, loan=43, late_fee=15, reservation=20, notification=32
 Actual row counts: membership_type=3, client=50, library_item=60, loan=43, late_fee=15, reservation=20, notification=32
 Total rows: 223 (expected 223)
 Data checks: 41 passed, 0 failed (expected 41 passing checks)
-Validation SQL elapsed time: 0.013489 seconds
+Validation SQL elapsed time: 0.042378 seconds
 Overall result: PASS
 
 Complete output from evidence/data_validation/validation_queries.sql:
@@ -20,10 +20,10 @@ reservation	20
 late_fee	15
 notification	32
 digital_media	20	PASS
-magazine	20	PASS
 book	20	PASS
-inactive	5
+magazine	20	PASS
 active	40
+inactive	5
 restricted	5
 book	f	18
 book	t	2
@@ -31,11 +31,11 @@ digital_media	f	18
 digital_media	t	2
 magazine	f	18
 magazine	t	2
-Returned on time	17
-Due soon	5
-Returned late	10
-Overdue	5
 Currently borrowed	6
+Overdue	5
+Due soon	5
+Returned on time	17
+Returned late	10
 cancelled	3
 fulfilled	3
 pending	10

@@ -32,11 +32,11 @@ VALUES
     ({ITEM_IDS[1]}, 'Acceptance Item Two', 'book', 'Test Author', 2025, 'Testing');
 """
 
-PSQL = ["psql", "-X", "--set=ON_ERROR_STOP=1", "--quiet"]
+PSQL = ["psql", "-X", "--set=ON_ERROR_STOP=1", "--set=VERBOSITY=verbose", "-qAt"]
 
 
 def psql_command(database: str) -> list[str]:
-    return [*PSQL, "--dbname", database, "--file", "-"]
+    return [*PSQL, "--dbname", database, "--command", "SET TIME ZONE 'America/Chicago'", "--file", "-"]
 
 
 def run_sql(script: str, database: str, timeout: int = 20) -> subprocess.CompletedProcess[str]:
@@ -61,19 +61,6 @@ class LibraryAcceptanceTests(unittest.TestCase):
             raise RuntimeError("Set PGDATABASE to the fresh database built by build_database.py.")
         if not cls.database.startswith("part5_test_"):
             raise RuntimeError("Acceptance tests only run against a part5_test_ disposable database.")
-        try:
-            result = subprocess.run(
-                [*PSQL, "--dbname", cls.database, "--tuples-only", "--no-align",
-                 "--command", "SELECT current_database()"],
-                check=True,
-                capture_output=True,
-                text=True,
-                timeout=10,
-            )
-        except FileNotFoundError as error:
-            raise RuntimeError("psql was not found; install the PostgreSQL client first.") from error
-        if result.stdout.strip() != cls.database:
-            raise RuntimeError(f"Connected to unexpected database: {result.stdout.strip()!r}")
         repository_root = Path(__file__).resolve().parents[2]
         checks_script = Path(__file__).resolve().parents[1] / "scripts" / "run_checks.py"
         try:
@@ -136,11 +123,13 @@ class LibraryAcceptanceTests(unittest.TestCase):
             f"""
             DECLARE v_loan_id INTEGER;
             BEGIN
+                UPDATE library.membership_type SET borrowing_limit = 1
+                WHERE membership_type_id = {MEMBERSHIP_ID};
                 v_loan_id := library.checkout_item(
                     {CLIENT_IDS[0]}, {ITEM_IDS[0]}, CURRENT_TIMESTAMP, CURRENT_DATE + 14
                 );
                 IF (SELECT availability_status FROM library.library_item
-                    WHERE item_id = {ITEM_IDS[0]}) <> 'on_loan' THEN
+                    WHERE item_id = {ITEM_IDS[0]}) IS DISTINCT FROM 'on_loan' THEN
                     RAISE EXCEPTION 'checkout did not update availability';
                 END IF;
 
@@ -197,7 +186,7 @@ class LibraryAcceptanceTests(unittest.TestCase):
                     {CLIENT_IDS[1]}, {ITEM_IDS[1]}, CURRENT_TIMESTAMP, CURRENT_DATE + 14
                 );
                 IF v_loan_id IS NULL OR (SELECT availability_status
-                    FROM library.library_item WHERE item_id = {ITEM_IDS[1]}) <> 'on_loan' THEN
+                    FROM library.library_item WHERE item_id = {ITEM_IDS[1]}) IS DISTINCT FROM 'on_loan' THEN
                     RAISE EXCEPTION 'valid checkout failed after rejected operations';
                 END IF;
             END;
@@ -218,7 +207,7 @@ class LibraryAcceptanceTests(unittest.TestCase):
                 PERFORM library.return_item(
                     v_loan_id, TIMESTAMPTZ '2025-01-04 10:00:00-06'
                 );
-                IF (SELECT amount_owed FROM library.late_fee WHERE loan_id = v_loan_id) <> 1.50 THEN
+                IF (SELECT amount_owed FROM library.late_fee WHERE loan_id = v_loan_id) IS DISTINCT FROM 1.50 THEN
                     RAISE EXCEPTION 'late fee should be 3 days at $0.50/day';
                 END IF;
                 SELECT fee_id INTO v_fee_id FROM library.late_fee WHERE loan_id = v_loan_id;
@@ -230,7 +219,7 @@ class LibraryAcceptanceTests(unittest.TestCase):
                 END;
 
                 v_remaining := library.pay_late_fee(v_fee_id, 0.50);
-                IF v_remaining <> 1.00 THEN
+                IF v_remaining IS DISTINCT FROM 1.00 THEN
                     RAISE EXCEPTION 'valid partial payment failed after overpayment rejection';
                 END IF;
             END;
@@ -257,11 +246,11 @@ class LibraryAcceptanceTests(unittest.TestCase):
                 PERFORM library.return_item(v_loan_id, CURRENT_TIMESTAMP);
 
                 IF (SELECT reservation_status FROM library.reservation
-                    WHERE reservation_id = v_second) <> 'available' THEN
+                    WHERE reservation_id = v_second) IS DISTINCT FROM 'available' THEN
                     RAISE EXCEPTION 'earliest reservation was not promoted first';
                 END IF;
                 IF (SELECT availability_status FROM library.library_item
-                    WHERE item_id = {ITEM_IDS[0]}) <> 'reserved' THEN
+                    WHERE item_id = {ITEM_IDS[0]}) IS DISTINCT FROM 'reserved' THEN
                     RAISE EXCEPTION 'pickup reservation did not update availability';
                 END IF;
                 IF NOT EXISTS (
@@ -282,12 +271,12 @@ class LibraryAcceptanceTests(unittest.TestCase):
                     {CLIENT_IDS[2]}, {ITEM_IDS[0]}, CURRENT_TIMESTAMP, CURRENT_DATE + 14
                 );
                 IF (SELECT reservation_status FROM library.reservation
-                    WHERE reservation_id = v_second) <> 'fulfilled' THEN
+                    WHERE reservation_id = v_second) IS DISTINCT FROM 'fulfilled' THEN
                     RAISE EXCEPTION 'pickup checkout did not fulfill the reservation';
                 END IF;
                 PERFORM library.return_item(v_next_loan, CURRENT_TIMESTAMP);
                 IF (SELECT reservation_status FROM library.reservation
-                    WHERE reservation_id = v_first) <> 'available' THEN
+                    WHERE reservation_id = v_first) IS DISTINCT FROM 'available' THEN
                     RAISE EXCEPTION 'next reservation was not promoted';
                 END IF;
             END;
@@ -382,6 +371,8 @@ class LibraryAcceptanceTests(unittest.TestCase):
 
         children: list[subprocess.Popen[str]] = []
         completed: dict[str, tuple[str, str] | Exception] = {}
+        first_name = f"part5_first_checkout_{os.getpid()}"
+        second_name = f"part5_second_checkout_{os.getpid()}"
 
         def communicate(
             name: str, child: subprocess.Popen[str], script: str
@@ -390,6 +381,16 @@ class LibraryAcceptanceTests(unittest.TestCase):
                 completed[name] = child.communicate(script, timeout=10)
             except (OSError, ValueError, subprocess.TimeoutExpired) as error:
                 completed[name] = error
+
+        def wait_for_session(predicate: str, message: str) -> None:
+            deadline = time.monotonic() + 4
+            while time.monotonic() < deadline:
+                result = run_sql(f"SELECT EXISTS ({predicate});", database, timeout=5)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                if result.stdout.strip() == "t":
+                    return
+                time.sleep(0.05)
+            self.fail(message)
 
         cleanup = f"""
             BEGIN;
@@ -407,14 +408,16 @@ class LibraryAcceptanceTests(unittest.TestCase):
         """
         try:
             first_script = f"""
+                SET application_name = '{first_name}';
                 BEGIN;
                 SELECT library.checkout_item(
                     {CLIENT_IDS[0]}, {ITEM_IDS[0]}, CURRENT_TIMESTAMP, CURRENT_DATE + 14
                 );
-                SELECT pg_sleep(0.5);
+                SELECT pg_sleep(3);
                 COMMIT;
             """
             second_script = f"""
+                SET application_name = '{second_name}';
                 BEGIN;
                 SELECT library.checkout_item(
                     {CLIENT_IDS[0]}, {ITEM_IDS[1]}, CURRENT_TIMESTAMP, CURRENT_DATE + 14
@@ -433,7 +436,11 @@ class LibraryAcceptanceTests(unittest.TestCase):
                 target=communicate, args=("first", first, first_script)
             )
             first_thread.start()
-            time.sleep(0.1)
+            wait_for_session(
+                f"SELECT 1 FROM pg_stat_activity WHERE datname = current_database() "
+                f"AND application_name = '{first_name}' AND wait_event = 'PgSleep'",
+                "first checkout did not reach its open transaction",
+            )
             second = subprocess.Popen(
                 psql_command(database),
                 stdin=subprocess.PIPE,
@@ -446,6 +453,12 @@ class LibraryAcceptanceTests(unittest.TestCase):
                 target=communicate, args=("second", second, second_script)
             )
             second_thread.start()
+            wait_for_session(
+                "SELECT 1 FROM pg_stat_activity AS first JOIN pg_stat_activity AS second "
+                "ON first.pid = ANY(pg_blocking_pids(second.pid)) "
+                f"WHERE first.application_name = '{first_name}' AND second.application_name = '{second_name}'",
+                "second checkout did not wait for the first checkout",
+            )
             first_thread.join(timeout=11)
             second_thread.join(timeout=11)
             self.assertFalse(first_thread.is_alive(), "first checkout process timed out")
@@ -454,12 +467,10 @@ class LibraryAcceptanceTests(unittest.TestCase):
             second_result = completed["second"]
             self.assertIsInstance(first_result, tuple, repr(first_result))
             self.assertIsInstance(second_result, tuple, repr(second_result))
-            results = (first.returncode, second.returncode)
-            self.assertCountEqual(results, (0, 1), "exactly one concurrent checkout must succeed")
-            failure_output = (
-                first_result[1] if first.returncode else second_result[1]
-            )
-            self.assertIn("Membership borrowing limit reached", failure_output)
+            self.assertEqual(first.returncode, 0, first_result[1])
+            self.assertEqual(second.returncode, 3, second_result[1])
+            self.assertIn("23514", second_result[1])
+            self.assertIn("Membership borrowing limit reached", second_result[1])
             active_count = run_sql(
                 f"SELECT count(*) FROM library.loan WHERE client_id = {CLIENT_IDS[0]} "
                 "AND return_timestamp IS NULL;",
@@ -474,6 +485,14 @@ class LibraryAcceptanceTests(unittest.TestCase):
                     child.wait(timeout=5)
             cleanup_result = run_sql(cleanup, database)
             self.assertEqual(cleanup_result.returncode, 0, cleanup_result.stderr)
+
+    def test_additional_constraint_boundaries(self) -> None:
+        sql = Path(__file__).with_name("constraint_checks.sql").read_text(encoding="utf-8")
+        result = run_sql(sql, self.database)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for number in range(1, 9):
+            self.assertIn(f"S{number} PASS", result.stderr)
+        self.assertEqual(result.stdout.strip(), "223")
 
 
 if __name__ == "__main__":

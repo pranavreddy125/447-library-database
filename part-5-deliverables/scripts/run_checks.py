@@ -8,6 +8,8 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+from build_database import validate_test_target
+
 
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = ROOT.parent
@@ -43,32 +45,27 @@ def psql(arguments: list[str], *, sql: str | None = None) -> str:
     return result.stdout
 
 
-def git_commit() -> str:
+def git_metadata() -> tuple[str, str]:
+    if not (REPOSITORY / ".git").exists():
+        return "source archive", "not available"
     try:
-        result = subprocess.run(
+        commit = subprocess.run(
             ["git", "-C", str(REPOSITORY), "rev-parse", "HEAD"],
             check=True,
             capture_output=True,
             text=True,
             timeout=10,
         )
-    except (FileNotFoundError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
-        raise RuntimeError(f"Unable to record the tested Git commit: {error}") from error
-    return result.stdout.strip()
-
-
-def git_worktree_state() -> str:
-    try:
-        result = subprocess.run(
+        status = subprocess.run(
             ["git", "-C", str(REPOSITORY), "status", "--porcelain"],
             check=True,
             capture_output=True,
             text=True,
             timeout=10,
         )
-    except (FileNotFoundError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
-        raise RuntimeError(f"Unable to record the Git worktree state: {error}") from error
-    return "dirty" if result.stdout.strip() else "clean"
+    except (FileNotFoundError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
+        return "not available", "not available"
+    return commit.stdout.strip(), "dirty" if status.stdout.strip() else "clean"
 
 
 def parse_results(output: str) -> tuple[dict[str, int], list[tuple[str, str, str, str]]]:
@@ -91,7 +88,8 @@ def parse_results(output: str) -> tuple[dict[str, int], list[tuple[str, str, str
     return counts, checks
 
 
-def run(database: str, output_path: Path) -> bool:
+def run(database: str, output_path: Path | None) -> bool:
+    validate_test_target(database)
     if not VALIDATION_SQL.is_file():
         raise RuntimeError(f"Validation SQL is missing: {VALIDATION_SQL}")
 
@@ -121,13 +119,14 @@ def run(database: str, output_path: Path) -> bool:
     count_ok = counts == EXPECTED_COUNTS and count_total == 223
     checks_ok = len(checks) == 41 and passed == 41 and failed == 0
 
+    revision, worktree = git_metadata()
     report = [
         "Part 5 reproducible seed validation",
         f"Run timestamp (UTC): {datetime.now(timezone.utc).isoformat()}",
         f"Database: {database}",
         f"PostgreSQL server version: {version}",
-        f"Tested Git commit: {git_commit()}",
-        f"Git worktree state: {git_worktree_state()}",
+        f"Tested Git commit: {revision}",
+        f"Git worktree state: {worktree}",
         "Expected row counts: " + ", ".join(
             f"{table}={count}" for table, count in EXPECTED_COUNTS.items()
         ),
@@ -144,10 +143,11 @@ def run(database: str, output_path: Path) -> bool:
         "",
     ]
     report_text = "\n".join(report)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(report_text, encoding="utf-8")
-    print(report_text)
-    print(f"Evidence saved to {output_path}")
+    print(report_text, end="")
+    if output_path is not None:
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(report_text, encoding="utf-8")
+        print(f"Evidence saved to {output_path}")
     return count_ok and checks_ok
 
 
@@ -157,8 +157,7 @@ def main() -> int:
     parser.add_argument(
         "--output",
         type=Path,
-        default=ROOT / "evidence" / "test_results" / "seed_validation.txt",
-        help="evidence report path",
+        help="optional path to save the seed validation output",
     )
     args = parser.parse_args()
     try:

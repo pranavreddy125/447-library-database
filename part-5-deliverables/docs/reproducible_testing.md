@@ -1,26 +1,35 @@
 # Reproducible build and acceptance tests
 
-These commands use a dedicated, disposable PostgreSQL database. The build script
-only creates a database that does not already exist; it never resets or drops a
-database. Do not point it at the shared Supabase database.
+Download the repository from GitHub using **Code → Download ZIP** and extract it,
+or use a Git clone. Run the commands from the extracted repository root. A local
+PostgreSQL server, its `psql` client, and Python are sufficient. Supabase and Git
+are optional.
 
 ## Prerequisites
 
 - Python 3.10 or newer
-- PostgreSQL server access and the `psql` client
-- Connection settings available through libpq environment variables such as
-  `PGHOST`, `PGPORT`, `PGUSER`, and `PGPASSWORD`
-- Permission to create a database through the maintenance database (default:
-  `postgres`)
+- A running local PostgreSQL server, the `psql` client, and a local account with
+  permission to create a database via the `postgres` maintenance database.
+- Connection settings for that local account. For example, use the following for
+  a server on the default local port, replacing the port and user as needed.
+
+```sh
+unset PGHOSTADDR PGSERVICE
+export PGHOST=127.0.0.1 PGPORT=5432 PGUSER=postgres
+psql -d postgres -c 'SELECT version();'
+```
+
+If local authentication requires a password, use a local PostgreSQL password file
+or an environment variable. Keep credentials out of GitHub.
 
 ## Build and validate the seed
 
 From the repository root, choose a new name beginning with `part5_test_`:
 
 ```sh
-python3 part-5-deliverables/scripts/build_database.py \
+python3 -B part-5-deliverables/scripts/build_database.py \
   --database part5_test_dani
-python3 part-5-deliverables/scripts/run_checks.py \
+python3 -B part-5-deliverables/scripts/run_checks.py \
   --database part5_test_dani
 ```
 
@@ -33,10 +42,10 @@ that disposable database before retrying.
 The validation command runs
 [`validation_queries.sql`](../evidence/data_validation/validation_queries.sql)
 and requires the expected seven-table counts (3, 50, 60, 43, 15, 20, and 32), 223
-total rows, and all 41 consolidated checks to pass. It writes the PostgreSQL
-version, Git commit, row counts, pass/fail counts, elapsed validation-query time,
-and full SQL output to
-[`evidence/test_results/seed_validation.txt`](../evidence/test_results/seed_validation.txt).
+total rows, and all 41 consolidated checks to pass. It prints the PostgreSQL
+version, source revision if available, row counts, pass/fail counts, elapsed
+validation-query time, and full SQL output. Add `--output /tmp/part5-seed.txt` to
+save a copy. A ZIP download reports `source archive` for the revision.
 
 ## Run functional acceptance tests
 
@@ -46,15 +55,16 @@ Set `PGDATABASE` to the freshly built database, then run the standard-library
 ```sh
 export PGDATABASE=part5_test_dani
 set -o pipefail
-python3 -m unittest discover \
+python3 -B -m unittest discover \
   -s part-5-deliverables/tests \
-  -v 2>&1 | tee part-5-deliverables/evidence/test_results/acceptance_tests.txt
+  -v 2>&1 | tee /tmp/part5-acceptance.txt
 ```
 
 The suite covers client/catalog changes, checkout availability, borrowing limits,
 restricted and ineligible borrowers, returns and late-fee payments, reservation
 ordering and pickup, upcoming/overdue/pickup notices, invalid identifiers and
 dates, overpayment, recovery after expected rejections, and concurrent checkouts.
+It also runs the additional constraint checks in `tests/constraint_checks.sql`.
 Except for the concurrency test's temporary committed fixture (which it removes
 afterward), test data is enclosed in transactions that roll back.
 

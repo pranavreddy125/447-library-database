@@ -2,6 +2,7 @@
 """Create and populate a new, disposable Part 5 PostgreSQL database."""
 
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -16,6 +17,22 @@ BUILD_FILES = (
     "sql/04_seed.sql",
 )
 DATABASE_NAME = re.compile(r"part5_test_[a-z0-9_]{1,51}\Z")
+MAINTENANCE_NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,62}\Z")
+
+
+def validate_test_target(database: str) -> None:
+    if not DATABASE_NAME.fullmatch(database):
+        raise RuntimeError(
+            "The database name must start with 'part5_test_' and contain only "
+            "lowercase letters, digits, or underscores."
+        )
+    host = os.environ.get("PGHOST", "")
+    if os.environ.get("PGHOSTADDR") or os.environ.get("PGSERVICE") or not (
+        "," not in host and (host in ("", "localhost", "127.0.0.1", "::1") or host.startswith("/"))
+    ):
+        raise RuntimeError(
+            "Use a local PostgreSQL socket or loopback host and unset PGHOSTADDR and PGSERVICE."
+        )
 
 
 def run_psql(arguments: list[str], *, capture_output: bool = False) -> str:
@@ -39,13 +56,14 @@ def run_psql(arguments: list[str], *, capture_output: bool = False) -> str:
 
 
 def build(database: str, admin_database: str) -> None:
-    if not DATABASE_NAME.fullmatch(database):
-        raise RuntimeError(
-            "The database name must start with 'part5_test_' and contain only "
-            "lowercase letters, digits, or underscores."
-        )
+    validate_test_target(database)
+    if not MAINTENANCE_NAME.fullmatch(admin_database):
+        raise RuntimeError("Use a maintenance database name such as 'postgres'.")
     if database == admin_database:
         raise RuntimeError("The target database cannot be the maintenance database.")
+    for relative_path in BUILD_FILES:
+        if not (ROOT / relative_path).is_file():
+            raise RuntimeError(f"Required SQL file is missing: {relative_path}")
 
     existing = run_psql(
         [
@@ -77,8 +95,6 @@ def build(database: str, admin_database: str) -> None:
 
     for relative_path in BUILD_FILES:
         sql_path = ROOT / relative_path
-        if not sql_path.is_file():
-            raise RuntimeError(f"Required SQL file is missing: {sql_path}")
         print(f"Applying {relative_path}")
         run_psql(["--dbname", database, "--file", str(sql_path)])
 
