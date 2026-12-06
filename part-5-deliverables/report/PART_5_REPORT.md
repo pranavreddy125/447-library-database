@@ -6,21 +6,21 @@ EECS 447 — Part 5: Physical Database, Data Population, and Testing
 
 **Repository** `https://github.com/pranavreddy125/447-library-database`
 
-> **Draft.** Final integrated testing is pending.
+> **Draft.** Mo’s search and report outputs, report timings, and the final integrated check are pending.
 
 ## 1. Introduction
 
 ### Project Overview
 
-The Library Management System helps staff at a small library maintain the catalog and client accounts, process checkouts and returns, enforce borrowing rules, and monitor overdue items. It also supports catalog searches and reports on client activity and circulation.
+The Library Management System is a relational database for a small library. It organizes library items, clients, membership policies, loans, reservations, notifications, and late fees. Library staff use these records to maintain the catalog and client accounts, process checkouts and returns, enforce borrowing rules, and monitor overdue items. The system also supports catalog searches, client activity queries, and reports on circulation and popular materials.
 
-Parts 1 and 2 established the project scope and requirements, Part 3 defined the entities and relationships, and Part 4 mapped them into seven relations. Part 5 builds and tests that design with sample data. Part 6 demonstrates the system and its interface.
+Parts 1 and 2 established the project scope and requirements, Part 3 defined the entities and relationships, and Part 4 mapped them into seven relations. Part 5 implements that logical design as a physical database, populates it with realistic sample data, and verifies the required behavior. Part 6 demonstrates the completed system, its interface, and its queries and reports.
 
 ### Scope
 
-The database covers books, digital media, magazines, clients, membership types, account status, checkouts, returns, due dates, borrowing limits, item restrictions, late fees and payments, reservations, and notification records.
+The database covers books, digital media, magazines, clients, membership types, account status, checkouts, returns, due dates, borrowing limits, item restrictions, late fees and payments, reservations, and notification records. The seven tables are Membership Type, Client, Library Item, Loan, Late Fee, Reservation, and Notification. Sample data includes at least 20 books, 20 digital media items, 20 magazines, and 50 clients, with linked records sufficient to exercise the requirements.
 
-Required outputs include catalog searches and reports for available items, overdue items and fees, client activity, borrowing by membership type, monthly borrowing, pending reservations, and restricted items. The project excludes a production website, external library integrations, and sending email or text messages.
+Required outputs include catalog searches and reports for available items, overdue items and fees, client activity, borrowing by membership type, monthly borrowing, pending reservations, and restricted items. Part 5 also includes SQL scripts, full table printouts, test evidence, and the implementation report. Part 6 uses the working database to run prepared and TA-requested queries through a demonstration interface. The project excludes a production website, external library integrations, and real email or text-message delivery; notification records remain in scope.
 
 ### Glossary
 
@@ -41,13 +41,15 @@ Required outputs include catalog searches and reports for available items, overd
 
 We chose PostgreSQL hosted on Supabase. Pranav had used Supabase before, and its Table Editor and SQL Editor let the team work in one shared database. PostgreSQL’s constraints, indexes, and triggers fit the library rules, including one active loan per item and borrowing limits by membership type.
 
-Hosting depends on internet access and Supabase’s service limits. For local PostgreSQL setup, see `docs/reproducible_testing.md`.
+The hosted project runs PostgreSQL 17.12 and depends on internet access and Supabase’s service limits. We test changes in a separate local PostgreSQL database to protect the shared data. The same SQL builds from a GitHub download. The local setup is documented in `docs/reproducible_testing.md`.
 
 ## 3. Create Your Database
 
-`01_schema.sql` creates the seven tables from Part 4 with their keys, constraints, and indexes. `02a_library_checks.sql` and `02b_library_operations.sql` define the functions and triggers for circulation, reservations, fees, and notices.
+The physical design implements the seven relations from Part 4. `01_schema.sql` creates the tables, keys, constraints, and indexes. `02a_library_checks.sql` and `02b_library_operations.sql` define the functions and triggers for circulation, reservations, fees, and notices.
 
 ## 4. Print Your Physical Schema
+
+The following is the complete `01_schema.sql`.
 
 ```sql
 -- Run before 02a_library_checks.sql
@@ -226,7 +228,7 @@ COMMIT;
 
 Gabe’s seeded Python generator creates repeatable, synthetic library records. `04_seed.sql` loads **223 rows** into the seven tables, including **20 books, 20 digital media items, 20 magazines, and 50 clients**. The linked records cover active and returned loans, overdue fees and payments, reservation states, and all three notice types. See `docs/data_scenarios/README.md` for the sample cases.
 
-Seed validation passed **41 of 41 checks** for counts, foreign keys, dates, fees, and circulation states. The checks took 0.042 seconds. Results are in `evidence/test_results/seed_validation.txt`.
+The seed passed **41 of 41 checks** for counts, foreign-key references, dates, fees, and consistent circulation states. Results are in `evidence/test_results/seed_validation.txt`.
 
 ## 6. Printing Table Contents
 
@@ -245,7 +247,7 @@ The appendix shows the full `SELECT *` results in primary-key order from the Dec
 
 ## 7. Functionality Testing
 
-A local PostgreSQL build from the GitHub ZIP passed **8 of 8 acceptance tests** offline and preserved all sample rows. Results are in `evidence/test_results/acceptance_tests.txt`. Coverage is mapped in `docs/requirements_matrix.md`.
+A fresh local PostgreSQL 17.11 build from the GitHub ZIP passed **8 of 8 acceptance tests** with networking disabled. All 223 sample rows were preserved after testing. Results are in `evidence/test_results/acceptance_tests.txt`. Coverage is mapped in `docs/requirements_matrix.md`.
 
 | Test area | Verified result |
 |---|---|
@@ -256,11 +258,11 @@ A local PostgreSQL build from the GitHub ZIP passed **8 of 8 acceptance tests** 
 
 ### Catalog search and reports
 
-**Pending.** The catalog search and seven reports still need verified outputs and timings.
+**Pending Mo’s outputs.** Add the verified catalog search and seven reports with their parameters, expected and actual results, and execution timings. Seed validation completed in 0.042 seconds on the 223-row dataset.
 
 ## 8. GitHub Repository Management
 
-The team repository contains the schema, operations, seed, validation, and acceptance scripts under `part-5-deliverables/`. We will add this report, the query and report SQL, the table print script, and the final test results before submission.
+The team repository contains the schema, operations, seed, validation, and acceptance scripts under `part-5-deliverables/`. Include the report, report SQL, table print script, and final evidence in the release.
 
 ## Appendix. Full Table Contents
 
