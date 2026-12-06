@@ -20,12 +20,12 @@ Pranav submits on Canvas. Before submitting, verify that the report, DDL, seed, 
 |---|---|---|
 | Introduction: overview, scope, glossary (5) | Report §1 | Done |
 | Choose Your Platform: choice, factors, limitations (5) | Report §2 | Done |
-| Create Your Database: scripts organized, named, commented | Report §3; `sql/` | Done; Mo's 05/06 pending |
-| Print Physical Schema DDL (10) | Report §4 (`01_schema.sql`), Appendix A (`02a`, `02b`) | Done |
+| Create Your Database: scripts organized, named, commented | Report §3; `sql/` | Schema and operations ready. Verify purpose comments on the seed and Mo’s scripts. |
+| Print Physical Schema DDL (10) | Report §4 (`01_schema.sql`) | Done |
 | Data Population: realistic data, generation, validation | Report §5 | Done |
-| Printing Table Contents (10) | Report §6 and Appendix B | Complete December 5 snapshot with full timestamps. Cross-check against final exports. |
+| Printing Table Contents (10) | Report §6 and the table appendix | Complete December 5 snapshot with full timestamps. Cross-check against final exports. |
 | Functionality Testing: correctness, edge cases, performance | Report §7 | Corrected suite passed locally. Search, reports, timings, and final integrated run are pending. |
-| GitHub repository updated | Report §9 | Pending merges |
+| GitHub repository updated | Report §8 | Pending merges |
 
 ## Before submitting
 
@@ -33,7 +33,7 @@ Pranav submits on Canvas. Before submitting, verify that the report, DDL, seed, 
 - [ ] Corrected acceptance suite passes 8/8 on the final SQL commit and report timings are recorded
 - [ ] `part5-report-karim` and all other Part 5 branches merged to `main`
 - [ ] Final run on one fresh database at the final commit: 223 rows, 41/41 checks, 8/8 tests, search and seven reports match the expected outputs
-- [ ] Report §4 and Appendix A DDL identical to the final `01`, `02a`, `02b` (update printed DDL after any SQL change)
-- [ ] Report §5–§7 and Appendix B numbers updated from the final run; all **[PENDING]** markers and the draft notice removed
+- [ ] Report §4 matches the final `01_schema.sql`. The two operations SQL files are in GitHub.
+- [ ] Report §5–§7 and the table appendix match the final run. Remove pending notes and the draft notice.
 - [ ] Final tested commit recorded above
 - [ ] PDF or Word report uploaded to Canvas; GitHub link included
