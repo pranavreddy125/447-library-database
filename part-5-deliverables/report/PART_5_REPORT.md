@@ -39,7 +39,7 @@ Required outputs include catalog searches and reports for available items, overd
 
 ## 2. Choose Your Platform
 
-We chose PostgreSQL hosted on Supabase. Pranav had used Supabase before, and its Table Editor and SQL Editor let the team work in one shared database. PostgreSQL’s constraints, indexes, and triggers fit the library rules, including one active loan per item and borrowing limits by membership type.
+We chose PostgreSQL hosted on Supabase. Pranav had used Supabase before, and its Table Editor and SQL Editor let the team work in one shared database. We also wanted hands-on experience with managed PostgreSQL, a setup companies use to run production applications. PostgreSQL’s constraints, indexes, and triggers fit the library rules, including one active loan per item and borrowing limits by membership type.
 
 The hosted project runs PostgreSQL 17.12 and depends on internet access and Supabase’s service limits. We test changes in a separate local PostgreSQL database to protect the shared data. The same SQL builds from a GitHub download. The local setup is documented in `docs/reproducible_testing.md`.
 
