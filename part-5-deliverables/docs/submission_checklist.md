@@ -6,7 +6,7 @@ Pranav submits on Canvas. Before submitting, verify that the report, DDL, seed, 
 
 | Item | Value |
 |---|---|
-| Schema, operations, seed SQL | [`main` @ `53a1983`](https://github.com/pranavreddy125/447-library-database/commit/53a198347590eba1ba437c8f74deb629263c1203) |
+| Schema, operations, seed SQL | [SQL revision `c6eab63`](https://github.com/pranavreddy125/447-library-database/commit/c6eab635c51a4d11367c8140417e079ec18b0e75) used for the printed DDL |
 | Acceptance tests | [`main` @ `53a1983`](https://github.com/pranavreddy125/447-library-database/commit/53a198347590eba1ba437c8f74deb629263c1203) (8/8 passed from GitHub ZIP) |
 | Report draft branch | `part5-report-karim` (based on `main` @ `90a447d`) |
 | PostgreSQL (local test builds) | 17.11 (public ZIP build) |
@@ -20,7 +20,7 @@ Pranav submits on Canvas. Before submitting, verify that the report, DDL, seed, 
 |---|---|---|
 | Introduction: overview, scope, glossary (5) | Report §1 | Done |
 | Choose Your Platform: choice, factors, limitations (5) | Report §2 | Done |
-| Create Your Database: scripts organized, named, commented | Report §3; `sql/` | Schema and operations ready. Verify purpose comments on the seed and Mo’s scripts. |
+| Create Your Database: scripts organized, named, commented | Report §3; `sql/` | Schema, operations, and seed documented. Verify purpose comments on Mo’s scripts. |
 | Print Physical Schema DDL (10) | Report §4 (`01_schema.sql`) | Done |
 | Data Population: realistic data, generation, validation | Report §5 | Done |
 | Printing Table Contents (10) | Report §6 and the table appendix | Complete December 5 snapshot with full timestamps. Cross-check against final exports. |
