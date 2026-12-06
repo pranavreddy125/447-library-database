@@ -6,7 +6,7 @@ Pranav submits on Canvas. Before submitting, verify that the report, DDL, seed, 
 
 | Item | Value |
 |---|---|
-| Schema, operations, seed SQL | [SQL revision `c6eab63`](https://github.com/pranavreddy125/447-library-database/commit/c6eab635c51a4d11367c8140417e079ec18b0e75) used for the printed DDL |
+| Schema, operations, seed SQL | [SQL revision `d44cf15`](https://github.com/pranavreddy125/447-library-database/commit/d44cf15ee62a51b731660a88766428b62414d6c6) used for the printed DDL |
 | Acceptance tests | [`main` @ `53a1983`](https://github.com/pranavreddy125/447-library-database/commit/53a198347590eba1ba437c8f74deb629263c1203) (8/8 passed from GitHub ZIP) |
 | Report draft branch | `part5-report-karim` (based on `main` @ `90a447d`) |
 | PostgreSQL (local test builds) | 17.11 (public ZIP build) |
