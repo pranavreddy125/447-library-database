@@ -5,7 +5,7 @@ from pathlib import Path
 random.seed(42)
 
 # Store generated SQL statements
-sql = []
+sql = ["-- loads sample data into an empty library database"]
 
 # Start SQL transaction
 sql.append("BEGIN;")

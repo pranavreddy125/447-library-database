@@ -1,3 +1,4 @@
+-- loads sample data into an empty library database
 BEGIN;
 
 SELECT pg_advisory_xact_lock(447, 5);
