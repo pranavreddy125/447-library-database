@@ -49,7 +49,7 @@ The physical design implements the seven relations from Part 4. `01_schema.sql` 
 
 ## 4. Print Your Physical Schema
 
-The following is the complete `01_schema.sql` from the reviewed SQL revision `d44cf15`.
+The following is the complete `01_schema.sql`.
 
 ```sql
 -- Run before 02a_library_checks.sql
@@ -266,7 +266,7 @@ The team repository contains the schema, operations, seed, validation, and accep
 
 ## Appendix. Full Table Contents
 
-Every row of all seven tables, in primary-key order, from a fresh build of the tested database (loaded 2026-12-05, America/Chicago). Empty optional fields appear as "—". Timestamp values are printed in America/Chicago with seconds, fractional seconds where present, and their UTC offset.
+Times are shown in Central Time. A dash (—) indicates an empty optional field.
 
 ### membership_type (3 rows)
 
