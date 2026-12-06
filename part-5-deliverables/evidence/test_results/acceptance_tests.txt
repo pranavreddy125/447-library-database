@@ -1,0 +1,44 @@
+test_checkout_availability_limits_restrictions_and_recovery (test_acceptance.LibraryAcceptanceTests.test_checkout_availability_limits_restrictions_and_recovery) ... FAIL
+test_client_and_catalog_updates_and_catalog_create_delete (test_acceptance.LibraryAcceptanceTests.test_client_and_catalog_updates_and_catalog_create_delete) ... ok
+test_concurrent_checkouts_respect_one_item_borrowing_limit (test_acceptance.LibraryAcceptanceTests.test_concurrent_checkouts_respect_one_item_borrowing_limit) ... FAIL
+test_late_fee_assessment_payment_and_overpayment_rejection (test_acceptance.LibraryAcceptanceTests.test_late_fee_assessment_payment_and_overpayment_rejection) ... ok
+test_reservation_order_pickup_and_fulfillment (test_acceptance.LibraryAcceptanceTests.test_reservation_order_pickup_and_fulfillment) ... ok
+test_unknown_ids_are_rejected_then_valid_checkout_recovers (test_acceptance.LibraryAcceptanceTests.test_unknown_ids_are_rejected_then_valid_checkout_recovers) ... ok
+test_upcoming_overdue_notices_and_idempotent_generation (test_acceptance.LibraryAcceptanceTests.test_upcoming_overdue_notices_and_idempotent_generation) ... ok
+
+======================================================================
+FAIL: test_checkout_availability_limits_restrictions_and_recovery (test_acceptance.LibraryAcceptanceTests.test_checkout_availability_limits_restrictions_and_recovery)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/dani/Documents/Working Github repos/447-library-database/part-5-deliverables/tests/test_acceptance.py", line 135, in test_checkout_availability_limits_restrictions_and_recovery
+    self.assert_transaction_passes(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        f"""
+        ^^^^
+    ...<67 lines>...
+        """
+        ^^^
+    )
+    ^
+  File "/home/dani/Documents/Working Github repos/447-library-database/part-5-deliverables/tests/test_acceptance.py", line 103, in assert_transaction_passes
+    self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 3 != 0 : psql:<stdin>:90: ERROR:  borrowing limit rejection did not occur
+CONTEXT:  PL/pgSQL function inline_code_block line 17 at RAISE
+
+
+======================================================================
+FAIL: test_concurrent_checkouts_respect_one_item_borrowing_limit (test_acceptance.LibraryAcceptanceTests.test_concurrent_checkouts_respect_one_item_borrowing_limit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/dani/Documents/Working Github repos/447-library-database/part-5-deliverables/tests/test_acceptance.py", line 458, in test_concurrent_checkouts_respect_one_item_borrowing_limit
+    self.assertCountEqual(results, (0, 1), "exactly one concurrent checkout must succeed")
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Element counts were not equal:
+First has 1, Second has 0:  3
+First has 0, Second has 1:  1 : exactly one concurrent checkout must succeed
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.680s
+
+FAILED (failures=2)

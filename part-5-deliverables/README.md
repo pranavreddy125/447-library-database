@@ -12,3 +12,9 @@ Use these steps when setting up a new database.
 3. Run [02b_library_operations.sql](sql/02b_library_operations.sql) to add the
    operations and triggers.
 4. Load Gabe's seed data into the empty library tables.
+
+## Reproducible build and acceptance tests
+
+See [the reproducible testing guide](docs/reproducible_testing.md) for a
+non-destructive local PostgreSQL build, seed validation, and functional acceptance
+tests.

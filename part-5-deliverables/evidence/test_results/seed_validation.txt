@@ -1,0 +1,89 @@
+Part 5 reproducible seed validation
+Run timestamp (UTC): 2026-12-06T00:35:33.763149+00:00
+Database: part5_test_dani
+PostgreSQL server version: 18.7
+Tested Git commit: 90a447d443b28161b1c9004eea462360478c92ae
+Git worktree state: dirty
+Expected row counts: membership_type=3, client=50, library_item=60, loan=43, late_fee=15, reservation=20, notification=32
+Actual row counts: membership_type=3, client=50, library_item=60, loan=43, late_fee=15, reservation=20, notification=32
+Total rows: 223 (expected 223)
+Data checks: 41 passed, 0 failed (expected 41 passing checks)
+Validation SQL elapsed time: 0.013489 seconds
+Overall result: PASS
+
+Complete output from evidence/data_validation/validation_queries.sql:
+membership_type	3
+client	50
+library_item	60
+loan	43
+reservation	20
+late_fee	15
+notification	32
+digital_media	20	PASS
+magazine	20	PASS
+book	20	PASS
+inactive	5
+active	40
+restricted	5
+book	f	18
+book	t	2
+digital_media	f	18
+digital_media	t	2
+magazine	f	18
+magazine	t	2
+Returned on time	17
+Due soon	5
+Returned late	10
+Overdue	5
+Currently borrowed	6
+cancelled	3
+fulfilled	3
+pending	10
+available	4
+Partially paid	5
+Fully paid	5
+Unpaid	5
+upcoming_due	10
+reservation_available	7
+overdue	15
+Membership types	3	3	PASS
+Clients	50	50	PASS
+Books	20	20	PASS
+Digital media	20	20	PASS
+Magazines	20	20	PASS
+Loans	43	43	PASS
+Reservations	20	20	PASS
+Late fees	15	15	PASS
+Notifications	32	32	PASS
+Duplicate active loans	0	0	PASS
+Restricted item violations	0	0	PASS
+Borrowing limit violations	0	0	PASS
+Invalid fee payments	0	0	PASS
+Active clients	40	40	PASS
+Inactive clients	5	5	PASS
+Restricted clients	5	5	PASS
+Restricted items	6	6	PASS
+Active loans	16	16	PASS
+Returned loans	27	27	PASS
+Pending reservations	10	10	PASS
+Available reservations	4	4	PASS
+Fulfilled reservations	3	3	PASS
+Cancelled reservations	3	3	PASS
+Fully paid fees	5	5	PASS
+Partially paid fees	5	5	PASS
+Unpaid fees	5	5	PASS
+Upcoming due notifications	10	10	PASS
+Overdue notifications	15	15	PASS
+Reservation notifications	7	7	PASS
+Invalid loan references	0	0	PASS
+Invalid reservation references	0	0	PASS
+Invalid late fee references	0	0	PASS
+Invalid notification references	0	0	PASS
+Invalid membership references	0	0	PASS
+Invalid due dates	0	0	PASS
+Invalid return dates	0	0	PASS
+Incorrect returned loan fees	0	0	PASS
+On-time returns with fees	0	0	PASS
+Incorrect item availability	0	0	PASS
+Missing reservation notifications	0	0	PASS
+Fulfilled reservations without loans	0	0	PASS
