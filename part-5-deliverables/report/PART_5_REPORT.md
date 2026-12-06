@@ -4,7 +4,7 @@ EECS 447 — Part 5: Physical Database, Data Population, and Testing
 
 **Team:** Starting Five — Pranav Reddy, Gabriel Haro-Villa, Daniel Harris, Mo Osby, Karim Lakhani
 
-**Repository:** https://github.com/pranavreddy125/447-library-database (Part 5 files are under `part-5-deliverables/`)
+**Repository** `https://github.com/pranavreddy125/447-library-database`
 
 > **Draft.** Mo’s search and report outputs, report timings, and the final integrated check are pending.
 
@@ -41,11 +41,11 @@ Required outputs include catalog searches and reports for available items, overd
 
 We chose PostgreSQL hosted on Supabase. Pranav had used Supabase before, and its Table Editor and SQL Editor let the team work in one shared database. PostgreSQL’s constraints, indexes, and triggers fit the library rules, including one active loan per item and borrowing limits by membership type.
 
-The hosted project runs PostgreSQL 17.12 and depends on internet access and Supabase’s service limits. We test changes in a separate local PostgreSQL database to protect the shared data. The same SQL builds from a GitHub download. [Local testing guide](https://github.com/pranavreddy125/447-library-database/blob/main/part-5-deliverables/docs/reproducible_testing.md)
+The hosted project runs PostgreSQL 17.12 and depends on internet access and Supabase’s service limits. We test changes in a separate local PostgreSQL database to protect the shared data. The same SQL builds from a GitHub download. The local setup is documented in `docs/reproducible_testing.md`.
 
 ## 3. Create Your Database
 
-The physical design implements the seven relations from Part 4. [01_schema.sql](https://github.com/pranavreddy125/447-library-database/blob/c6eab635c51a4d11367c8140417e079ec18b0e75/part-5-deliverables/sql/01_schema.sql) creates the tables, keys, constraints, and indexes. [02a_library_checks.sql](../sql/02a_library_checks.sql) and [02b_library_operations.sql](../sql/02b_library_operations.sql) define the functions and triggers for circulation, reservations, fees, and notices.
+The physical design implements the seven relations from Part 4. `01_schema.sql` creates the tables, keys, constraints, and indexes. `02a_library_checks.sql` and `02b_library_operations.sql` define the functions and triggers for circulation, reservations, fees, and notices.
 
 ## 4. Print Your Physical Schema
 
@@ -218,9 +218,9 @@ COMMIT;
 
 ## 5. Data Population
 
-Gabe’s seeded Python generator creates repeatable, synthetic library records. [04_seed.sql](https://github.com/pranavreddy125/447-library-database/blob/c6eab635c51a4d11367c8140417e079ec18b0e75/part-5-deliverables/sql/04_seed.sql) loads **223 rows** into the seven tables, including **20 books, 20 digital media items, 20 magazines, and 50 clients**. The linked records cover active and returned loans, overdue fees and payments, reservation states, and all three notice types. [Data scenarios](../docs/data_scenarios/README.md)
+Gabe’s seeded Python generator creates repeatable, synthetic library records. `04_seed.sql` loads **223 rows** into the seven tables, including **20 books, 20 digital media items, 20 magazines, and 50 clients**. The linked records cover active and returned loans, overdue fees and payments, reservation states, and all three notice types. See `docs/data_scenarios/README.md` for the sample cases.
 
-The seed passed **41 of 41 checks** for counts, foreign-key references, dates, fees, and consistent circulation states. [Seed validation](https://github.com/pranavreddy125/447-library-database/tree/53a198347590eba1ba437c8f74deb629263c1203/part-5-deliverables/evidence/test_results/seed_validation.txt)
+The seed passed **41 of 41 checks** for counts, foreign-key references, dates, fees, and consistent circulation states. Results are in `evidence/test_results/seed_validation.txt`.
 
 ## 6. Printing Table Contents
 
@@ -239,7 +239,7 @@ The appendix shows the full `SELECT *` results in primary-key order from the Dec
 
 ## 7. Functionality Testing
 
-A fresh local PostgreSQL 17.11 build from the GitHub ZIP passed **8 of 8 acceptance tests** with networking disabled. All 223 sample rows were preserved after testing. [Acceptance results](https://github.com/pranavreddy125/447-library-database/tree/53a198347590eba1ba437c8f74deb629263c1203/part-5-deliverables/evidence/test_results/acceptance_tests.txt) and [requirements matrix](../docs/requirements_matrix.md)
+A fresh local PostgreSQL 17.11 build from the GitHub ZIP passed **8 of 8 acceptance tests** with networking disabled. All 223 sample rows were preserved after testing. Results are in `evidence/test_results/acceptance_tests.txt`. Coverage is mapped in `docs/requirements_matrix.md`.
 
 | Test area | Verified result |
 |---|---|
@@ -254,7 +254,7 @@ A fresh local PostgreSQL 17.11 build from the GitHub ZIP passed **8 of 8 accepta
 
 ## 8. GitHub Repository Management
 
-The [team repository](https://github.com/pranavreddy125/447-library-database) contains the schema, operations, seed, validation, and acceptance scripts under `part-5-deliverables/`. Include the report, report SQL, table print script, and final evidence in the release.
+The team repository contains the schema, operations, seed, validation, and acceptance scripts under `part-5-deliverables/`. Include the report, report SQL, table print script, and final evidence in the release.
 
 ## Appendix. Full Table Contents
 
