@@ -2,12 +2,12 @@
 
 Maps each Part 2 requirement ([PART_2_REQUIREMENTS.md](../../part-2-deliverables/PART_2_REQUIREMENTS.md)) to the SQL that implements it and the evidence that verifies it.
 
-**Tested against:** `main` at `90a447d` (schema, operations, seed) plus `rep-build-and-tests` at `3d0561d` (tests), using a fresh local PostgreSQL 17.11 database from a source archive. Update this header and every status after the final merged run.
+**Tested against:** [`main` at `53a1983`](https://github.com/pranavreddy125/447-library-database/commit/53a198347590eba1ba437c8f74deb629263c1203) (schema, operations, seed, and tests) using the public GitHub ZIP and fresh local PostgreSQL 17.11. Update this header and every status after the final merged run.
 
 **Evidence keys**
 
-- **V** — seed validation, 41 checks: `evidence/data_validation/validation_queries.sql`, results in [seed_validation.txt](https://github.com/pranavreddy125/447-library-database/tree/3d0561d164aedc92391d41694064af097e544656/part-5-deliverables/evidence/test_results/seed_validation.txt) (41/41 PASS)
-- **T1–T8** — acceptance tests in [tests/test_acceptance.py](https://github.com/pranavreddy125/447-library-database/tree/3d0561d164aedc92391d41694064af097e544656/part-5-deliverables/tests/test_acceptance.py) (Dani).
+- **V** — seed validation, 41 checks: `evidence/data_validation/validation_queries.sql`, results in [seed_validation.txt](https://github.com/pranavreddy125/447-library-database/blob/53a198347590eba1ba437c8f74deb629263c1203/part-5-deliverables/evidence/test_results/seed_validation.txt) (41/41 PASS)
+- **T1–T8** — acceptance tests in [tests/test_acceptance.py](https://github.com/pranavreddy125/447-library-database/blob/53a198347590eba1ba437c8f74deb629263c1203/part-5-deliverables/tests/test_acceptance.py) (Dani).
   - T1 client/catalog updates
   - T2 checkout, limits, and restrictions
   - T3 late fees
@@ -16,10 +16,10 @@ Maps each Part 2 requirement ([PART_2_REQUIREMENTS.md](../../part-2-deliverables
   - T6 notices
   - T7 concurrency
   - T8 constraint boundaries
-- **S1–S8** — Karim’s additional checks in [tests/constraint_checks.sql](https://github.com/pranavreddy125/447-library-database/tree/3d0561d164aedc92391d41694064af097e544656/part-5-deliverables/tests/constraint_checks.sql), run by T8.
+- **S1–S8** — Karim’s additional checks in [tests/constraint_checks.sql](https://github.com/pranavreddy125/447-library-database/blob/53a198347590eba1ba437c8f74deb629263c1203/part-5-deliverables/tests/constraint_checks.sql), run by T8.
 - **R** — Mo's search and report outputs: `sql/05_queries_reports.sql`, `evidence/report_outputs/` (pending)
 
-[Corrected acceptance run](https://github.com/pranavreddy125/447-library-database/tree/3d0561d164aedc92391d41694064af097e544656/part-5-deliverables/evidence/test_results/acceptance_tests.txt) passed all eight tests.
+[Corrected acceptance run](https://github.com/pranavreddy125/447-library-database/blob/53a198347590eba1ba437c8f74deb629263c1203/part-5-deliverables/evidence/test_results/acceptance_tests.txt) passed all eight tests.
 
 ## Functional requirements
 

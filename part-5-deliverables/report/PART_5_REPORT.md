@@ -6,74 +6,58 @@ EECS 447 — Part 5: Physical Database, Data Population, and Testing
 
 **Repository:** https://github.com/pranavreddy125/447-library-database (Part 5 files are under `part-5-deliverables/`)
 
-> **Draft status (remove before submission).** The DDL and seed match `main` at `90a447d`. This draft includes the corrected [acceptance results](https://github.com/pranavreddy125/447-library-database/tree/3d0561d164aedc92391d41694064af097e544656/part-5-deliverables/evidence/test_results) from `rep-build-and-tests` at `3d0561d`. Items marked **[PENDING — Mo]** still need the catalog search, seven reports, and final table exports. Rerun the integrated build before submission.
+> **Draft status.** The database setup, seed, and acceptance tests match `main` at `53a1983`. Appendix B prints the complete December 5 seed snapshot. The catalog search, seven reports, and their final outputs and timings are pending. Confirm the table exports against the final tested database before submission. [Test evidence](https://github.com/pranavreddy125/447-library-database/tree/53a198347590eba1ba437c8f74deb629263c1203/part-5-deliverables/evidence/test_results)
 
 ## 1. Introduction
 
 ### Project Overview
 
-The Library Management System is a relational database for a small library. It stores library items (books, digital media, and magazines), clients and their membership types, loans and returns, reservations, notifications, and late fees. Library staff use it to maintain records and process circulation; clients can search the catalog, view loan information, and reserve items that are currently out. The database enforces the library's rules itself: borrowing limits by membership type, client and item restrictions, one active loan per item, reservation order, and late-fee calculation. It also supports the queries and reports defined in Part 2.
+The Library Management System is a relational database for a small library. It organizes library items, clients, membership policies, loans, reservations, notifications, and late fees. Library staff use these records to maintain the catalog and client accounts, process checkouts and returns, enforce borrowing rules, and monitor overdue items. The system also supports catalog searches, client activity queries, and reports on circulation and popular materials.
 
-Part 5 turns the Part 4 logical schema into a working PostgreSQL database. It covers the physical schema, the stored operations and triggers that enforce the business rules, a 223-row sample dataset, and the tests and reports that check the database against the Part 2 requirements.
+Parts 1 and 2 established the project scope and requirements, Part 3 defined the entities and relationships, and Part 4 mapped them into seven relations. Part 5 implements that logical design as a physical database, populates it with realistic sample data, and verifies the required behavior. Part 6 demonstrates the completed system, its interface, and its queries and reports.
 
 ### Scope
 
-**Included:** the seven tables from Part 4 (`membership_type`, `client`, `library_item`, `loan`, `late_fee`, `reservation`, `notification`); the constraints, indexes, triggers, and stored functions that enforce the Part 2 rules; operations for checkout, return, reservation, cancellation, fee assessment and payment, and notification generation; reproducible sample data meeting the project minimums (20 books, 20 digital media items, 20 magazines, 50 clients); catalog search and the seven reports; and automated acceptance tests.
+The database covers books, digital media, magazines, clients, membership types, account status, checkouts, returns, due dates, borrowing limits, item restrictions, late fees and payments, reservations, and notification records. The seven tables are Membership Type, Client, Library Item, Loan, Late Fee, Reservation, and Notification. Sample data includes at least 20 books, 20 digital media items, 20 magazines, and 50 clients, with linked records sufficient to exercise the requirements.
 
-**Excluded:** a production staff or client interface (all operations run as SQL); user accounts, authentication, and per-user permissions inside the library schema; integration with outside library systems, payment processors, or messaging services (notifications are stored as records, not sent); and multiple copies of the same title (each `library_item` row is one physical or digital item).
+Required outputs include catalog searches and reports for available items, overdue items and fees, client activity, borrowing by membership type, monthly borrowing, pending reservations, and restricted items. Part 5 also includes SQL scripts, full table printouts, test evidence, and the implementation report. Part 6 uses the working database to run prepared and TA-requested queries through a demonstration interface. The project excludes a production website, external library integrations, and real email or text-message delivery; notification records remain in scope.
 
 ### Glossary
 
-Terms from earlier parts (Client/Member, Library Item, Loan, Reservation, Notification, Late Fee, Membership Type, Borrowing Limit, Daily Late-Fee Rate, Domain, Functional Dependency, Referential Integrity) keep their meanings. New terms for the physical design:
-
-- **Physical schema** — The actual tables, columns, data types, constraints, and indexes created in the database, as opposed to the logical model.
-- **DDL (Data Definition Language)** — SQL statements that create or change database structure, such as `CREATE TABLE` and `CREATE INDEX`.
-- **Schema (namespace)** — A named container for database objects. All project tables live in the `library` schema.
-- **Identity column** — An integer key the database generates automatically (`GENERATED BY DEFAULT AS IDENTITY`).
-- **CHECK constraint** — A rule the database tests on every insert or update, such as `borrowing_limit >= 0`.
-- **Partial unique index** — A uniqueness rule that applies only to rows matching a condition. For example, `one_active_loan_per_item` allows only one loan per item where `return_timestamp IS NULL`.
-- **Trigger** — A function that runs automatically before or after a row changes; used here to enforce borrowing rules and to keep availability, reservations, and fees in sync.
-- **Stored function (PL/pgSQL)** — Procedural code stored in the database. Staff operations such as `checkout_item` and `return_item` are stored functions.
-- **Advisory lock** — An application-defined lock. `lock_writes()` takes one so that two simultaneous checkouts cannot both use a client's last borrowing slot.
-- **Row Level Security (RLS)** — A PostgreSQL feature that restricts which rows a role can see. It is enabled on every table with no policies, so Supabase's public API roles cannot read or write library data.
-- **Seed data** — The sample data loaded into a new database for testing and demonstration (`04_seed.sql`).
-- **Transaction / rollback** — A group of statements that succeed or fail together. A rollback undoes the whole group; the tests use rollbacks so they leave the seed unchanged.
-- **Acceptance test** — An automated test that checks a requirement end to end against a running database.
+- **Library Item** — One book, digital media item, or magazine managed by the library.
+- **Client** — A registered library user with a membership type and account status.
+- **Loan** — A checkout record linking a client and an item, with checkout, due, and return information.
+- **Reservation** — A request for an unavailable item, tracked through its permitted statuses.
+- **Primary Key** — A value that uniquely identifies a row.
+- **Foreign Key** — A reference to an existing row in a related table.
+- **Constraint** — A database rule that rejects invalid data, such as a negative fee.
+- **DDL** — SQL statements that define tables and other database structures.
+- **Transaction** — Related database changes that succeed or fail together, such as recording a checkout and updating availability.
+- **Trigger** — Database code that runs automatically in response to a specified data change.
+- **Index** — A database structure used to support efficient lookups or enforce a uniqueness rule.
+- **Seed Data** — Repeatable sample records used for testing and demonstration.
 
 ## 2. Choose Your Platform
 
-We built the database on **PostgreSQL hosted on Supabase**, the platform the team chose in Parts 1 and 2. We did not use the EECS Cycle servers with MariaDB.
+The team has selected PostgreSQL hosted through Supabase. PostgreSQL is the relational database engine, while Supabase provides managed hosting and browser-based Table Editor and SQL Editor tools. This choice carries forward the platform identified in the earlier submissions and Pranav’s prior experience with Supabase. It also fits Part 4’s integer keys, numeric fee fields, date and timestamp fields, and relational constraints.
 
-**Factors in the decision:**
+PostgreSQL supports primary and foreign keys, check constraints, indexes, transactions, functions, and triggers. These features suit the library’s requirements: preserving valid references, preventing conflicting active loans, enforcing borrowing restrictions, coordinating checkouts and returns, and maintaining consistent fee, reservation, and notification records. Saved SQL scripts provide a reproducible definition of the database and its operations.
 
-- **Familiarity.** Pranav had used Supabase before and could help the rest of the team set up the project and use its SQL Editor.
-- **Shared, browser-based access.** All five members can use the same hosted database from any computer through the Supabase SQL Editor and Table Editor, with no VPN or campus server account needed.
-- **Cost and capacity.** The free plan has more than enough storage for this project.
-- **PostgreSQL features our design depends on:**
-  - Partial unique indexes enforce "one active loan per item" and "one open reservation per client and item" directly in the schema. MariaDB has no partial indexes.
-  - CHECK constraints with regular expressions reject blank names and malformed ISBNs.
-  - PL/pgSQL triggers and stored functions enforce borrowing limits, reservation order, and fee rules inside the database.
-  - Composite foreign keys guarantee that a notification's client matches the client on its loan or reservation.
-  - `TIMESTAMP WITH TIME ZONE` and `AT TIME ZONE 'America/Chicago'` give due dates and overdue days a consistent local calendar.
-  - DDL runs inside transactions, so each setup script either installs completely or not at all.
-  - Advisory locks keep simultaneous checkouts from breaking borrowing limits.
-- **Testing.** Because Supabase runs standard PostgreSQL, the same scripts build a disposable local PostgreSQL database for automated testing without touching the shared project.
+Supabase gives the team a shared hosted database that members can inspect and query through a browser. This reduces the need for each teammate to administer a server and supports collaboration and later demonstration. Database work and testing can also use a PostgreSQL client connected to the hosted instance. The Supabase SQL Editor is the planned Part 6 demo interface.
 
-**Limitations and how we handled them:**
+SQLite with a desktop browser was considered for its simple local setup, but a shared hosted PostgreSQL database better fits the team’s collaboration and remote-verification needs. MariaDB on EECS Cycle is another permitted option, but changing engines would require adapting PostgreSQL-specific types and SQL in the existing design. Keeping PostgreSQL avoids that conversion work.
 
-- **One shared database.** Running tests on the Supabase project would change data everyone else is using. All automated tests therefore run against fresh, disposable local PostgreSQL databases (`part5_test_*`), built from the same scripts. The build script refuses to reuse an existing database.
-- **The seed is a one-time load.** It refuses to load into a non-empty database, so rebuilding Supabase means recreating the `library` schema first.
-- **Free-plan limits.** Supabase may pause free projects after a period of inactivity, which would require restoring the project before a demo.
-- **Portability.** The scripts use PostgreSQL-specific syntax (PL/pgSQL, partial indexes, `GENERATED ... AS IDENTITY`, regex CHECKs), so they would need rewriting for MariaDB or SQL Server.
-- **Date-relative seed.** Seed dates are computed from the load date, so overdue counts and dates differ between loads. Date-sensitive reports record their load date and as-of date.
-- **API access is off.** RLS without policies blocks Supabase's REST/API roles. That is intended because the project has no client application, but a future interface would need explicit policies.
-- **Versions.** The corrected suite passed on a fresh local PostgreSQL 17.11 database built from a source archive. **[PENDING — Pranav: record the Supabase project's PostgreSQL version from Settings → Infrastructure.]**
+The main limitations are reliance on network access and Supabase’s service and resource limits, which must be checked for the actual project. Shared database changes also need coordination so one member’s test or reset does not disrupt another’s work. The team will retain schema, population, operation, query, and test scripts in GitHub so the database can be rebuilt and the demonstration repeated.
+
+The shared 447 DB project showed Supabase PostgreSQL build `17.12.0.002` on December 6, 2026. The local GitHub ZIP build passed on PostgreSQL 17.11 with networking disabled. Graders can rebuild and test using local PostgreSQL, `psql`, and Python. [Local testing guide](https://github.com/pranavreddy125/447-library-database/blob/53a198347590eba1ba437c8f74deb629263c1203/part-5-deliverables/docs/reproducible_testing.md)
+
+Platform references include [PostgreSQL constraints](https://www.postgresql.org/docs/17/ddl-constraints.html), [Supabase database and editors](https://supabase.com/docs/guides/database/overview), [team access](https://supabase.com/docs/guides/platform/access-control), and [PostgreSQL connections](https://supabase.com/docs/guides/database/connecting-to-postgres).
 
 ## 3. Create Your Database
 
 ### Build order and script organization
 
-Each script is commented and runs inside one transaction. Run them in this order on an empty database:
+The schema, operations, and seed scripts are documented and transactional. Begin with an empty PostgreSQL database and follow the order below.
 
 | Order | File (under `part-5-deliverables/`) | Purpose | Owner |
 |---|---|---|---|
@@ -100,12 +84,12 @@ The seven relations, attributes, keys, and foreign keys from Part 4 map one-to-o
 - **Dates.** `valid_due_date` keeps the due date on or after the checkout date (America/Chicago calendar). `valid_return` keeps the return timestamp on or after checkout.
 - **Notifications.** Composite foreign keys `(loan_id, client_id)` and `(reservation_id, client_id)` ensure the notice goes to the client on the loan or reservation. `one_notice_source` requires exactly one source that matches the notice type.
 - **Deletes.** All foreign keys use `ON DELETE RESTRICT`, so referenced records cannot be removed.
-- **Performance.** Indexes cover every foreign key used in joins, active loans by due date (overdue and notice queries), and the reservation queue by item, date, and ID.
+- **Performance.** Indexes support common joins, active-loan lookups by due date, and reservation ordering by item, date, and ID.
 - **Business rules beyond declarative constraints.** These are in triggers: borrowing limits and eligibility (`guard_loan`), item and client update rules (`guard_item`, `guard_client`, `guard_membership`), reservation state transitions and queue order (`guard_reservation`), and automatic updates after a loan or reservation changes (`after_loan`, `after_reservation`).
 
-## 4. Physical Schema (DDL)
+## 4. Print Your Physical Schema
 
-The following is the complete `sql/01_schema.sql` that created the physical schema, as tested at commit `90a447d`. The trigger and function DDL from `02a_library_checks.sql` and `02b_library_operations.sql` is printed in full in **Appendix A**.
+The full text of `sql/01_schema.sql` appears below. It is the DDL used to create the physical schema in the build tested at `53a1983`. **Appendix A** prints the function and trigger definitions from `02a_library_checks.sql` and `02b_library_operations.sql` in full.
 
 ```sql
 -- Run before 02a_library_checks.sql
@@ -310,7 +294,7 @@ The required minimums are met: 20 books, 20 digital media items, 20 magazines, a
 | Linked states (availability, pickup notices, fulfilled reservations) | 3 |
 | **Total** | **41** |
 
-**Result: 41 passed, 0 failed, 223 rows.** The local source-archive build passed validation before and after the acceptance suite. [Seed validation evidence](https://github.com/pranavreddy125/447-library-database/tree/3d0561d164aedc92391d41694064af097e544656/part-5-deliverables/evidence/test_results/seed_validation.txt)
+**Result: 41 passed, 0 failed, 223 rows.** The local source-archive build passed validation before and after the acceptance suite. [Seed validation evidence](https://github.com/pranavreddy125/447-library-database/blob/53a198347590eba1ba437c8f74deb629263c1203/part-5-deliverables/evidence/test_results/seed_validation.txt)
 
 During development, the validation caught a generator indentation bug that produced only 5 clients instead of 50. The fix went into the generator, not into hand-edited rows.
 
@@ -329,7 +313,7 @@ Every table was printed in full using the PostgreSQL equivalents of the commands
 | notification | 32 | 32 |
 | **Total** | **223** | **223** |
 
-**Appendix B** prints every row of all seven tables. **[PENDING — Mo: replace with the outputs from `sql/06_print_tables.sql` / `evidence/table_outputs/` after the final run. Confirm all rows and retain full timestamp values.]**
+**Appendix B** prints all 223 rows from the December 5 local seed snapshot, including the full timestamp values. Compare these printouts with Mo’s final exports against the integrated build.
 
 ## 7. Functionality Testing
 
@@ -365,7 +349,7 @@ Edge cases to show: a search with no matches, ties in the most-borrowed and mont
 
 ### 7.3 Acceptance tests
 
-Dani's suite (`tests/test_acceptance.py`, branch `rep-build-and-tests`) runs eight end-to-end tests against a freshly built database. It first reruns the 41 seed checks as a gate. Each test rolls back its changes except the concurrency test, which removes its own fixture.
+Dani’s suite (`tests/test_acceptance.py` on `main`) runs eight end-to-end tests against a freshly built database. It first reruns the 41 seed checks as a gate. Each test rolls back its changes except the concurrency test, which removes its own fixture.
 
 | # | Test | What it checks |
 |---|---|---|
@@ -378,7 +362,7 @@ Dani's suite (`tests/test_acceptance.py`, branch `rep-build-and-tests`) runs eig
 | T7 | Concurrent checkouts | The second session waits on the first and is rejected when the first uses the client’s last borrowing slot. |
 | T8 | Constraint boundaries | Runs checks S1–S8 against the seed and verifies that 223 rows remain. |
 
-**Results:** The corrected suite passed all eight tests on local PostgreSQL 17.11. The original borrowing-limit fixture and `psql` assertions were corrected in the test code. The schema and operations were verified without changes. [Acceptance evidence](https://github.com/pranavreddy125/447-library-database/tree/3d0561d164aedc92391d41694064af097e544656/part-5-deliverables/evidence/test_results/acceptance_tests.txt)
+**Results:** The corrected suite passed all eight tests on local PostgreSQL 17.11. The original borrowing-limit fixture and `psql` assertions were corrected in the test code. The schema and operations were verified without changes. [Acceptance evidence](https://github.com/pranavreddy125/447-library-database/blob/53a198347590eba1ba437c8f74deb629263c1203/part-5-deliverables/evidence/test_results/acceptance_tests.txt)
 
 ### 7.4 Error handling and edge cases
 
@@ -395,7 +379,7 @@ The database rejects invalid input with a clear error and leaves existing data u
 | S7 | Negative fee payment | Rejected — PASS |
 | S8 | Valid catalog update after the rejections | Succeeded — PASS |
 
-After the rollback the database still had 223 rows. No invalid input crashed the database or left partial changes.
+The actual GitHub ZIP at `53a1983` rebuilt successfully on local PostgreSQL 17.11 with networking disabled. All eight acceptance tests passed. The 41 seed checks passed before and after testing, and all 223 rows matched their original values across the seven tables.
 
 ### 7.5 Performance
 
@@ -415,7 +399,7 @@ times will be added after the final SQL is available.
 
 1. Mo: `05_queries_reports.sql`, `06_print_tables.sql`, and their outputs (Sections 7.2 and 6, Appendix B).
 2. Dani reruns the acceptance suite on the integrated commit and records report timings (Sections 7.3 and 7.5).
-3. Pranav: record the Supabase PostgreSQL version (Section 2); merge branches; rerun on the final commit.
+3. Pranav merges the reviewed release files and verifies the final GitHub package before submitting on Canvas.
 4. Karim: update this report and `docs/requirements_matrix.md` with the final results and commit, then remove the draft notice.
 
 ## 8. Requirements Coverage
@@ -437,7 +421,7 @@ times will be added after the final SQL is available.
 
 ## 9. GitHub Repository Management
 
-The Part 5 files are under `part-5-deliverables/`. The schema and seed are on `main`, and the acceptance suite and report draft are on separate branches.
+The Part 5 files are under `part-5-deliverables/`. The schema, seed, and acceptance suite are on `main`. This report remains on the draft branch while the team finishes the reports and final outputs.
 
 - `part5-schema-and-operations` — Pranav's schema and operations
 - `part5-sample-data` — Gabe's seed and validation
@@ -952,7 +936,7 @@ COMMIT;
 
 ## Appendix B. Full Table Contents
 
-Every row of all seven tables, in primary-key order, from a fresh build of the tested database (loaded 2026-12-05, America/Chicago). Empty optional fields appear as "—". Timestamps are America/Chicago (UTC−06:00).
+Every row of all seven tables, in primary-key order, from a fresh build of the tested database (loaded 2026-12-05, America/Chicago). Empty optional fields appear as "—". Timestamp values are printed in America/Chicago with seconds, fractional seconds where present, and their UTC offset.
 
 ### B.1 table: membership_type (3 rows)
 
@@ -1086,49 +1070,49 @@ Every row of all seven tables, in primary-key order, from a fresh build of the t
 
 | loan_id | item_id | client_id | checkout_timestamp | due_date | return_timestamp |
 |---|---|---|---|---|---|
-| 1 | 8 | 1 | 2026-11-05 00:00 | 2026-11-19 | 2026-11-15 00:00 |
-| 2 | 28 | 2 | 2026-11-05 00:00 | 2026-11-19 | 2026-11-15 00:00 |
-| 3 | 3 | 3 | 2026-11-05 00:00 | 2026-11-19 | 2026-11-15 00:00 |
-| 4 | 30 | 4 | 2026-11-05 00:00 | 2026-11-19 | 2026-11-15 00:00 |
-| 5 | 9 | 5 | 2026-11-05 00:00 | 2026-11-19 | 2026-11-15 00:00 |
-| 6 | 13 | 6 | 2026-11-05 00:00 | 2026-11-19 | 2026-11-15 00:00 |
-| 7 | 41 | 7 | 2026-11-05 00:00 | 2026-11-19 | 2026-11-15 00:00 |
-| 8 | 14 | 8 | 2026-11-05 00:00 | 2026-11-19 | 2026-11-15 00:00 |
-| 9 | 25 | 9 | 2026-11-05 00:00 | 2026-11-19 | 2026-11-15 00:00 |
-| 10 | 21 | 10 | 2026-11-05 00:00 | 2026-11-19 | 2026-11-15 00:00 |
-| 11 | 4 | 11 | 2026-11-05 00:00 | 2026-11-19 | 2026-11-25 00:00 |
-| 12 | 29 | 12 | 2026-11-05 00:00 | 2026-11-19 | 2026-11-25 00:00 |
-| 13 | 43 | 13 | 2026-11-05 00:00 | 2026-11-19 | 2026-11-25 00:00 |
-| 14 | 2 | 14 | 2026-11-05 00:00 | 2026-11-19 | 2026-11-25 00:00 |
-| 15 | 31 | 15 | 2026-11-05 00:00 | 2026-11-19 | 2026-11-25 00:00 |
-| 16 | 22 | 16 | 2026-11-05 00:00 | 2026-11-19 | 2026-11-25 00:00 |
-| 17 | 51 | 17 | 2026-11-05 00:00 | 2026-11-19 | 2026-11-25 00:00 |
-| 18 | 49 | 18 | 2026-11-05 00:00 | 2026-11-19 | 2026-11-25 00:00 |
-| 19 | 32 | 19 | 2026-11-05 00:00 | 2026-11-19 | 2026-11-25 00:00 |
-| 20 | 24 | 20 | 2026-11-05 00:00 | 2026-11-19 | 2026-11-25 00:00 |
-| 21 | 6 | 21 | 2026-11-30 00:00 | 2026-12-14 | 2026-12-05 20:25 |
-| 22 | 46 | 22 | 2026-11-30 00:00 | 2026-12-14 | 2026-12-05 20:25 |
-| 23 | 5 | 23 | 2026-11-30 00:00 | 2026-12-14 | 2026-12-05 20:25 |
-| 24 | 44 | 24 | 2026-11-30 00:00 | 2026-12-14 | 2026-12-05 20:25 |
-| 25 | 26 | 25 | 2026-11-30 00:00 | 2026-12-14 | 2026-12-05 20:25 |
-| 26 | 48 | 26 | 2026-11-30 00:00 | 2026-12-14 | 2026-12-05 20:25 |
-| 27 | 50 | 27 | 2026-11-30 00:00 | 2026-12-14 | 2026-12-05 20:25 |
-| 28 | 33 | 28 | 2026-11-30 00:00 | 2026-12-14 | — |
-| 29 | 10 | 29 | 2026-11-30 00:00 | 2026-12-14 | — |
-| 30 | 27 | 30 | 2026-11-30 00:00 | 2026-12-14 | — |
-| 31 | 52 | 31 | 2026-11-23 00:00 | 2026-12-07 | — |
-| 32 | 7 | 32 | 2026-11-23 00:00 | 2026-12-07 | — |
-| 33 | 47 | 33 | 2026-11-23 00:00 | 2026-12-07 | — |
-| 34 | 12 | 34 | 2026-11-23 00:00 | 2026-12-07 | — |
-| 35 | 45 | 35 | 2026-11-23 00:00 | 2026-12-07 | — |
-| 36 | 23 | 36 | 2026-11-15 00:00 | 2026-11-29 | — |
-| 37 | 1 | 37 | 2026-11-15 00:00 | 2026-11-29 | — |
-| 38 | 42 | 38 | 2026-11-15 00:00 | 2026-11-29 | — |
-| 39 | 11 | 39 | 2026-11-15 00:00 | 2026-11-29 | — |
-| 40 | 34 | 40 | 2026-11-15 00:00 | 2026-11-29 | — |
-| 41 | 26 | 5 | 2026-12-05 20:25 | 2026-12-19 | — |
-| 42 | 48 | 6 | 2026-12-05 20:25 | 2026-12-19 | — |
-| 43 | 50 | 7 | 2026-12-05 20:25 | 2026-12-19 | — |
+| 1 | 8 | 1 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-15 00:00:00-06 |
+| 2 | 28 | 2 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-15 00:00:00-06 |
+| 3 | 3 | 3 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-15 00:00:00-06 |
+| 4 | 30 | 4 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-15 00:00:00-06 |
+| 5 | 9 | 5 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-15 00:00:00-06 |
+| 6 | 13 | 6 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-15 00:00:00-06 |
+| 7 | 41 | 7 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-15 00:00:00-06 |
+| 8 | 14 | 8 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-15 00:00:00-06 |
+| 9 | 25 | 9 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-15 00:00:00-06 |
+| 10 | 21 | 10 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-15 00:00:00-06 |
+| 11 | 4 | 11 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-25 00:00:00-06 |
+| 12 | 29 | 12 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-25 00:00:00-06 |
+| 13 | 43 | 13 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-25 00:00:00-06 |
+| 14 | 2 | 14 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-25 00:00:00-06 |
+| 15 | 31 | 15 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-25 00:00:00-06 |
+| 16 | 22 | 16 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-25 00:00:00-06 |
+| 17 | 51 | 17 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-25 00:00:00-06 |
+| 18 | 49 | 18 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-25 00:00:00-06 |
+| 19 | 32 | 19 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-25 00:00:00-06 |
+| 20 | 24 | 20 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-25 00:00:00-06 |
+| 21 | 6 | 21 | 2026-11-30 00:00:00-06 | 2026-12-14 | 2026-12-05 20:25:58.675542-06 |
+| 22 | 46 | 22 | 2026-11-30 00:00:00-06 | 2026-12-14 | 2026-12-05 20:25:58.675542-06 |
+| 23 | 5 | 23 | 2026-11-30 00:00:00-06 | 2026-12-14 | 2026-12-05 20:25:58.675542-06 |
+| 24 | 44 | 24 | 2026-11-30 00:00:00-06 | 2026-12-14 | 2026-12-05 20:25:58.675542-06 |
+| 25 | 26 | 25 | 2026-11-30 00:00:00-06 | 2026-12-14 | 2026-12-05 20:25:58.675542-06 |
+| 26 | 48 | 26 | 2026-11-30 00:00:00-06 | 2026-12-14 | 2026-12-05 20:25:58.675542-06 |
+| 27 | 50 | 27 | 2026-11-30 00:00:00-06 | 2026-12-14 | 2026-12-05 20:25:58.675542-06 |
+| 28 | 33 | 28 | 2026-11-30 00:00:00-06 | 2026-12-14 | — |
+| 29 | 10 | 29 | 2026-11-30 00:00:00-06 | 2026-12-14 | — |
+| 30 | 27 | 30 | 2026-11-30 00:00:00-06 | 2026-12-14 | — |
+| 31 | 52 | 31 | 2026-11-23 00:00:00-06 | 2026-12-07 | — |
+| 32 | 7 | 32 | 2026-11-23 00:00:00-06 | 2026-12-07 | — |
+| 33 | 47 | 33 | 2026-11-23 00:00:00-06 | 2026-12-07 | — |
+| 34 | 12 | 34 | 2026-11-23 00:00:00-06 | 2026-12-07 | — |
+| 35 | 45 | 35 | 2026-11-23 00:00:00-06 | 2026-12-07 | — |
+| 36 | 23 | 36 | 2026-11-15 00:00:00-06 | 2026-11-29 | — |
+| 37 | 1 | 37 | 2026-11-15 00:00:00-06 | 2026-11-29 | — |
+| 38 | 42 | 38 | 2026-11-15 00:00:00-06 | 2026-11-29 | — |
+| 39 | 11 | 39 | 2026-11-15 00:00:00-06 | 2026-11-29 | — |
+| 40 | 34 | 40 | 2026-11-15 00:00:00-06 | 2026-11-29 | — |
+| 41 | 26 | 5 | 2026-12-05 20:25:58.675542-06 | 2026-12-19 | — |
+| 42 | 48 | 6 | 2026-12-05 20:25:58.675542-06 | 2026-12-19 | — |
+| 43 | 50 | 7 | 2026-12-05 20:25:58.675542-06 | 2026-12-19 | — |
 
 ### B.5 table: late_fee (15 rows)
 
@@ -1179,37 +1163,37 @@ Every row of all seven tables, in primary-key order, from a fresh build of the t
 
 | notification_id | client_id | loan_id | reservation_id | notification_type | message | creation_timestamp |
 |---|---|---|---|---|---|---|
-| 1 | 1 | — | 1 | reservation_available | Reserved item 6 is available for pickup. | 2026-12-05 20:25 |
-| 2 | 2 | — | 2 | reservation_available | Reserved item 46 is available for pickup. | 2026-12-05 20:25 |
-| 3 | 3 | — | 3 | reservation_available | Reserved item 5 is available for pickup. | 2026-12-05 20:25 |
-| 4 | 4 | — | 4 | reservation_available | Reserved item 44 is available for pickup. | 2026-12-05 20:25 |
-| 5 | 5 | — | 5 | reservation_available | Reserved item 26 is available for pickup. | 2026-12-05 20:25 |
-| 6 | 6 | — | 6 | reservation_available | Reserved item 48 is available for pickup. | 2026-12-05 20:25 |
-| 7 | 7 | — | 7 | reservation_available | Reserved item 50 is available for pickup. | 2026-12-05 20:25 |
-| 8 | 36 | 36 | — | overdue | Item 23 is due on 2026-11-29. | 2026-12-03 00:00 |
-| 9 | 37 | 37 | — | overdue | Item 1 is due on 2026-11-29. | 2026-12-03 00:00 |
-| 10 | 38 | 38 | — | overdue | Item 42 is due on 2026-11-29. | 2026-12-03 00:00 |
-| 11 | 39 | 39 | — | overdue | Item 11 is due on 2026-11-29. | 2026-12-03 00:00 |
-| 12 | 40 | 40 | — | overdue | Item 34 is due on 2026-11-29. | 2026-12-03 00:00 |
-| 13 | 37 | 37 | — | overdue | Item 1 is due on 2026-11-29. | 2026-12-04 00:00 |
-| 14 | 38 | 38 | — | overdue | Item 42 is due on 2026-11-29. | 2026-12-04 00:00 |
-| 15 | 40 | 40 | — | overdue | Item 34 is due on 2026-11-29. | 2026-12-04 00:00 |
-| 16 | 35 | 35 | — | upcoming_due | Item 45 is due on 2026-12-07. | 2026-12-04 00:00 |
-| 17 | 36 | 36 | — | overdue | Item 23 is due on 2026-11-29. | 2026-12-04 00:00 |
-| 18 | 32 | 32 | — | upcoming_due | Item 7 is due on 2026-12-07. | 2026-12-04 00:00 |
-| 19 | 39 | 39 | — | overdue | Item 11 is due on 2026-11-29. | 2026-12-04 00:00 |
-| 20 | 31 | 31 | — | upcoming_due | Item 52 is due on 2026-12-07. | 2026-12-04 00:00 |
-| 21 | 33 | 33 | — | upcoming_due | Item 47 is due on 2026-12-07. | 2026-12-04 00:00 |
-| 22 | 34 | 34 | — | upcoming_due | Item 12 is due on 2026-12-07. | 2026-12-04 00:00 |
-| 23 | 37 | 37 | — | overdue | Item 1 is due on 2026-11-29. | 2026-12-05 00:00 |
-| 24 | 38 | 38 | — | overdue | Item 42 is due on 2026-11-29. | 2026-12-05 00:00 |
-| 25 | 40 | 40 | — | overdue | Item 34 is due on 2026-11-29. | 2026-12-05 00:00 |
-| 26 | 35 | 35 | — | upcoming_due | Item 45 is due on 2026-12-07. | 2026-12-05 00:00 |
-| 27 | 36 | 36 | — | overdue | Item 23 is due on 2026-11-29. | 2026-12-05 00:00 |
-| 28 | 32 | 32 | — | upcoming_due | Item 7 is due on 2026-12-07. | 2026-12-05 00:00 |
-| 29 | 39 | 39 | — | overdue | Item 11 is due on 2026-11-29. | 2026-12-05 00:00 |
-| 30 | 31 | 31 | — | upcoming_due | Item 52 is due on 2026-12-07. | 2026-12-05 00:00 |
-| 31 | 33 | 33 | — | upcoming_due | Item 47 is due on 2026-12-07. | 2026-12-05 00:00 |
-| 32 | 34 | 34 | — | upcoming_due | Item 12 is due on 2026-12-07. | 2026-12-05 00:00 |
+| 1 | 1 | — | 1 | reservation_available | Reserved item 6 is available for pickup. | 2026-12-05 20:25:58.675542-06 |
+| 2 | 2 | — | 2 | reservation_available | Reserved item 46 is available for pickup. | 2026-12-05 20:25:58.675542-06 |
+| 3 | 3 | — | 3 | reservation_available | Reserved item 5 is available for pickup. | 2026-12-05 20:25:58.675542-06 |
+| 4 | 4 | — | 4 | reservation_available | Reserved item 44 is available for pickup. | 2026-12-05 20:25:58.675542-06 |
+| 5 | 5 | — | 5 | reservation_available | Reserved item 26 is available for pickup. | 2026-12-05 20:25:58.675542-06 |
+| 6 | 6 | — | 6 | reservation_available | Reserved item 48 is available for pickup. | 2026-12-05 20:25:58.675542-06 |
+| 7 | 7 | — | 7 | reservation_available | Reserved item 50 is available for pickup. | 2026-12-05 20:25:58.675542-06 |
+| 8 | 36 | 36 | — | overdue | Item 23 is due on 2026-11-29. | 2026-12-03 00:00:00-06 |
+| 9 | 37 | 37 | — | overdue | Item 1 is due on 2026-11-29. | 2026-12-03 00:00:00-06 |
+| 10 | 38 | 38 | — | overdue | Item 42 is due on 2026-11-29. | 2026-12-03 00:00:00-06 |
+| 11 | 39 | 39 | — | overdue | Item 11 is due on 2026-11-29. | 2026-12-03 00:00:00-06 |
+| 12 | 40 | 40 | — | overdue | Item 34 is due on 2026-11-29. | 2026-12-03 00:00:00-06 |
+| 13 | 37 | 37 | — | overdue | Item 1 is due on 2026-11-29. | 2026-12-04 00:00:00-06 |
+| 14 | 38 | 38 | — | overdue | Item 42 is due on 2026-11-29. | 2026-12-04 00:00:00-06 |
+| 15 | 40 | 40 | — | overdue | Item 34 is due on 2026-11-29. | 2026-12-04 00:00:00-06 |
+| 16 | 35 | 35 | — | upcoming_due | Item 45 is due on 2026-12-07. | 2026-12-04 00:00:00-06 |
+| 17 | 36 | 36 | — | overdue | Item 23 is due on 2026-11-29. | 2026-12-04 00:00:00-06 |
+| 18 | 32 | 32 | — | upcoming_due | Item 7 is due on 2026-12-07. | 2026-12-04 00:00:00-06 |
+| 19 | 39 | 39 | — | overdue | Item 11 is due on 2026-11-29. | 2026-12-04 00:00:00-06 |
+| 20 | 31 | 31 | — | upcoming_due | Item 52 is due on 2026-12-07. | 2026-12-04 00:00:00-06 |
+| 21 | 33 | 33 | — | upcoming_due | Item 47 is due on 2026-12-07. | 2026-12-04 00:00:00-06 |
+| 22 | 34 | 34 | — | upcoming_due | Item 12 is due on 2026-12-07. | 2026-12-04 00:00:00-06 |
+| 23 | 37 | 37 | — | overdue | Item 1 is due on 2026-11-29. | 2026-12-05 00:00:00-06 |
+| 24 | 38 | 38 | — | overdue | Item 42 is due on 2026-11-29. | 2026-12-05 00:00:00-06 |
+| 25 | 40 | 40 | — | overdue | Item 34 is due on 2026-11-29. | 2026-12-05 00:00:00-06 |
+| 26 | 35 | 35 | — | upcoming_due | Item 45 is due on 2026-12-07. | 2026-12-05 00:00:00-06 |
+| 27 | 36 | 36 | — | overdue | Item 23 is due on 2026-11-29. | 2026-12-05 00:00:00-06 |
+| 28 | 32 | 32 | — | upcoming_due | Item 7 is due on 2026-12-07. | 2026-12-05 00:00:00-06 |
+| 29 | 39 | 39 | — | overdue | Item 11 is due on 2026-11-29. | 2026-12-05 00:00:00-06 |
+| 30 | 31 | 31 | — | upcoming_due | Item 52 is due on 2026-12-07. | 2026-12-05 00:00:00-06 |
+| 31 | 33 | 33 | — | upcoming_due | Item 47 is due on 2026-12-07. | 2026-12-05 00:00:00-06 |
+| 32 | 34 | 34 | — | upcoming_due | Item 12 is due on 2026-12-07. | 2026-12-05 00:00:00-06 |
 
 **Total rows across the seven tables: 223.**
