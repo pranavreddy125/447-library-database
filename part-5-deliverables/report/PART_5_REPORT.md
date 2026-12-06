@@ -260,10 +260,6 @@ A fresh local PostgreSQL 17.11 build from the GitHub ZIP passed **8 of 8 accepta
 
 **Pending Mo’s outputs.** Add the verified catalog search and seven reports with their parameters, expected and actual results, and execution timings. Seed validation completed in 0.042 seconds on the 223-row dataset.
 
-## 8. GitHub Repository Management
-
-The team repository contains the schema, operations, seed, validation, and acceptance scripts under `part-5-deliverables/`. Include the report, report SQL, table print script, and final evidence in the release.
-
 ## Appendix. Full Table Contents
 
 Times are shown in Central Time. A dash (—) indicates an empty optional field.
