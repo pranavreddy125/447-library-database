@@ -230,7 +230,7 @@ The seed passed **41 of 41 checks** for counts, foreign-key references, dates, f
 
 ## 6. Printing Table Contents
 
-The appendix shows the full `SELECT *` results in primary-key order from the December 5 seed snapshot.
+`06_print_tables.sql` prints each table name, column headers, and all rows in primary-key order. The appendix shows the December 6 seed snapshot.
 
 | Table | Rows |
 |---|---:|
@@ -245,7 +245,7 @@ The appendix shows the full `SELECT *` results in primary-key order from the Dec
 
 ## 7. Functionality Testing
 
-A fresh local PostgreSQL 17.11 build from the GitHub ZIP passed **8 of 8 acceptance tests** with networking disabled. All 223 sample rows were preserved after testing. Results are in `evidence/test_results/acceptance_tests.txt`. Coverage is mapped in `docs/requirements_matrix.md`.
+A fresh local PostgreSQL 17.11 build passed **41 data checks and 8 acceptance tests**. All 223 sample rows were preserved after the tests and report checks. The acceptance results are in `evidence/test_results/acceptance_tests.txt`, and coverage is mapped in `docs/requirements_matrix.md`.
 
 | Test area | Verified result |
 |---|---|
@@ -256,7 +256,20 @@ A fresh local PostgreSQL 17.11 build from the GitHub ZIP passed **8 of 8 accepta
 
 ### Catalog search and reports
 
-**Pending Mo’s outputs.** Add the verified catalog search and seven reports with their parameters, expected and actual results, and execution timings. Seed validation completed in 0.042 seconds on the 223-row dataset.
+We ran the catalog search and all seven reports in `05_queries_reports.sql` on the same seed. The full outputs, inputs, and timings are in `evidence/report_outputs/report_results.txt`.
+
+| Query | Verified result |
+|---|---|
+| Catalog search | Title and author searches returned Dune and its current availability. Item-type and no-match searches also passed. |
+| Available items | 40 available items, including 13 books, 15 digital media items, and 12 magazines. Type and genre filters and last-borrowed dates matched the records. |
+| Overdue items and fees | Five open loans were overdue on December 6. Calculated fees totaled $3.90. Loans due that day were excluded. |
+| Client activity | Client 19’s loan, unpaid fee, and reservation matched the linked records. The unpaid balance was $0.30. |
+| Borrowing by membership type | All three membership categories appeared, and every item tied for first was included. |
+| Monthly borrowing | December 2026 had 13 loans and 3 items tied for most popular. The empty-month and Chicago month-boundary checks passed. |
+| Pending reservations | Ten pending holds were listed with the correct days waiting. Requests after the report date were excluded. |
+| Restricted items | Six restricted items appeared, two per item type. |
+
+The 11 SELECT statements for these reports took **0.07–1.41 ms each** in PostgreSQL on the 223-row dataset.
 
 ## Appendix. Full Table Contents
 
@@ -394,49 +407,49 @@ Times are shown in Central Time. A dash (—) indicates an empty optional field.
 
 | loan_id | item_id | client_id | checkout_timestamp | due_date | return_timestamp |
 |---|---|---|---|---|---|
-| 1 | 8 | 1 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-15 00:00:00-06 |
-| 2 | 28 | 2 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-15 00:00:00-06 |
-| 3 | 3 | 3 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-15 00:00:00-06 |
-| 4 | 30 | 4 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-15 00:00:00-06 |
-| 5 | 9 | 5 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-15 00:00:00-06 |
-| 6 | 13 | 6 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-15 00:00:00-06 |
-| 7 | 41 | 7 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-15 00:00:00-06 |
-| 8 | 14 | 8 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-15 00:00:00-06 |
-| 9 | 25 | 9 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-15 00:00:00-06 |
-| 10 | 21 | 10 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-15 00:00:00-06 |
-| 11 | 4 | 11 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-25 00:00:00-06 |
-| 12 | 29 | 12 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-25 00:00:00-06 |
-| 13 | 43 | 13 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-25 00:00:00-06 |
-| 14 | 2 | 14 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-25 00:00:00-06 |
-| 15 | 31 | 15 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-25 00:00:00-06 |
-| 16 | 22 | 16 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-25 00:00:00-06 |
-| 17 | 51 | 17 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-25 00:00:00-06 |
-| 18 | 49 | 18 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-25 00:00:00-06 |
-| 19 | 32 | 19 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-25 00:00:00-06 |
-| 20 | 24 | 20 | 2026-11-05 00:00:00-06 | 2026-11-19 | 2026-11-25 00:00:00-06 |
-| 21 | 6 | 21 | 2026-11-30 00:00:00-06 | 2026-12-14 | 2026-12-05 20:25:58.675542-06 |
-| 22 | 46 | 22 | 2026-11-30 00:00:00-06 | 2026-12-14 | 2026-12-05 20:25:58.675542-06 |
-| 23 | 5 | 23 | 2026-11-30 00:00:00-06 | 2026-12-14 | 2026-12-05 20:25:58.675542-06 |
-| 24 | 44 | 24 | 2026-11-30 00:00:00-06 | 2026-12-14 | 2026-12-05 20:25:58.675542-06 |
-| 25 | 26 | 25 | 2026-11-30 00:00:00-06 | 2026-12-14 | 2026-12-05 20:25:58.675542-06 |
-| 26 | 48 | 26 | 2026-11-30 00:00:00-06 | 2026-12-14 | 2026-12-05 20:25:58.675542-06 |
-| 27 | 50 | 27 | 2026-11-30 00:00:00-06 | 2026-12-14 | 2026-12-05 20:25:58.675542-06 |
-| 28 | 33 | 28 | 2026-11-30 00:00:00-06 | 2026-12-14 | — |
-| 29 | 10 | 29 | 2026-11-30 00:00:00-06 | 2026-12-14 | — |
-| 30 | 27 | 30 | 2026-11-30 00:00:00-06 | 2026-12-14 | — |
-| 31 | 52 | 31 | 2026-11-23 00:00:00-06 | 2026-12-07 | — |
-| 32 | 7 | 32 | 2026-11-23 00:00:00-06 | 2026-12-07 | — |
-| 33 | 47 | 33 | 2026-11-23 00:00:00-06 | 2026-12-07 | — |
-| 34 | 12 | 34 | 2026-11-23 00:00:00-06 | 2026-12-07 | — |
-| 35 | 45 | 35 | 2026-11-23 00:00:00-06 | 2026-12-07 | — |
-| 36 | 23 | 36 | 2026-11-15 00:00:00-06 | 2026-11-29 | — |
-| 37 | 1 | 37 | 2026-11-15 00:00:00-06 | 2026-11-29 | — |
-| 38 | 42 | 38 | 2026-11-15 00:00:00-06 | 2026-11-29 | — |
-| 39 | 11 | 39 | 2026-11-15 00:00:00-06 | 2026-11-29 | — |
-| 40 | 34 | 40 | 2026-11-15 00:00:00-06 | 2026-11-29 | — |
-| 41 | 26 | 5 | 2026-12-05 20:25:58.675542-06 | 2026-12-19 | — |
-| 42 | 48 | 6 | 2026-12-05 20:25:58.675542-06 | 2026-12-19 | — |
-| 43 | 50 | 7 | 2026-12-05 20:25:58.675542-06 | 2026-12-19 | — |
+| 1 | 8 | 1 | 2026-11-06 00:00:00-06 | 2026-11-20 | 2026-11-16 00:00:00-06 |
+| 2 | 28 | 2 | 2026-11-06 00:00:00-06 | 2026-11-20 | 2026-11-16 00:00:00-06 |
+| 3 | 3 | 3 | 2026-11-06 00:00:00-06 | 2026-11-20 | 2026-11-16 00:00:00-06 |
+| 4 | 30 | 4 | 2026-11-06 00:00:00-06 | 2026-11-20 | 2026-11-16 00:00:00-06 |
+| 5 | 9 | 5 | 2026-11-06 00:00:00-06 | 2026-11-20 | 2026-11-16 00:00:00-06 |
+| 6 | 13 | 6 | 2026-11-06 00:00:00-06 | 2026-11-20 | 2026-11-16 00:00:00-06 |
+| 7 | 41 | 7 | 2026-11-06 00:00:00-06 | 2026-11-20 | 2026-11-16 00:00:00-06 |
+| 8 | 14 | 8 | 2026-11-06 00:00:00-06 | 2026-11-20 | 2026-11-16 00:00:00-06 |
+| 9 | 25 | 9 | 2026-11-06 00:00:00-06 | 2026-11-20 | 2026-11-16 00:00:00-06 |
+| 10 | 21 | 10 | 2026-11-06 00:00:00-06 | 2026-11-20 | 2026-11-16 00:00:00-06 |
+| 11 | 4 | 11 | 2026-11-06 00:00:00-06 | 2026-11-20 | 2026-11-26 00:00:00-06 |
+| 12 | 29 | 12 | 2026-11-06 00:00:00-06 | 2026-11-20 | 2026-11-26 00:00:00-06 |
+| 13 | 43 | 13 | 2026-11-06 00:00:00-06 | 2026-11-20 | 2026-11-26 00:00:00-06 |
+| 14 | 2 | 14 | 2026-11-06 00:00:00-06 | 2026-11-20 | 2026-11-26 00:00:00-06 |
+| 15 | 31 | 15 | 2026-11-06 00:00:00-06 | 2026-11-20 | 2026-11-26 00:00:00-06 |
+| 16 | 22 | 16 | 2026-11-06 00:00:00-06 | 2026-11-20 | 2026-11-26 00:00:00-06 |
+| 17 | 51 | 17 | 2026-11-06 00:00:00-06 | 2026-11-20 | 2026-11-26 00:00:00-06 |
+| 18 | 49 | 18 | 2026-11-06 00:00:00-06 | 2026-11-20 | 2026-11-26 00:00:00-06 |
+| 19 | 32 | 19 | 2026-11-06 00:00:00-06 | 2026-11-20 | 2026-11-26 00:00:00-06 |
+| 20 | 24 | 20 | 2026-11-06 00:00:00-06 | 2026-11-20 | 2026-11-26 00:00:00-06 |
+| 21 | 6 | 21 | 2026-12-01 00:00:00-06 | 2026-12-15 | 2026-12-06 22:05:09.981726-06 |
+| 22 | 46 | 22 | 2026-12-01 00:00:00-06 | 2026-12-15 | 2026-12-06 22:05:09.981726-06 |
+| 23 | 5 | 23 | 2026-12-01 00:00:00-06 | 2026-12-15 | 2026-12-06 22:05:09.981726-06 |
+| 24 | 44 | 24 | 2026-12-01 00:00:00-06 | 2026-12-15 | 2026-12-06 22:05:09.981726-06 |
+| 25 | 26 | 25 | 2026-12-01 00:00:00-06 | 2026-12-15 | 2026-12-06 22:05:09.981726-06 |
+| 26 | 48 | 26 | 2026-12-01 00:00:00-06 | 2026-12-15 | 2026-12-06 22:05:09.981726-06 |
+| 27 | 50 | 27 | 2026-12-01 00:00:00-06 | 2026-12-15 | 2026-12-06 22:05:09.981726-06 |
+| 28 | 33 | 28 | 2026-12-01 00:00:00-06 | 2026-12-15 | — |
+| 29 | 10 | 29 | 2026-12-01 00:00:00-06 | 2026-12-15 | — |
+| 30 | 27 | 30 | 2026-12-01 00:00:00-06 | 2026-12-15 | — |
+| 31 | 52 | 31 | 2026-11-24 00:00:00-06 | 2026-12-08 | — |
+| 32 | 7 | 32 | 2026-11-24 00:00:00-06 | 2026-12-08 | — |
+| 33 | 47 | 33 | 2026-11-24 00:00:00-06 | 2026-12-08 | — |
+| 34 | 12 | 34 | 2026-11-24 00:00:00-06 | 2026-12-08 | — |
+| 35 | 45 | 35 | 2026-11-24 00:00:00-06 | 2026-12-08 | — |
+| 36 | 23 | 36 | 2026-11-16 00:00:00-06 | 2026-11-30 | — |
+| 37 | 1 | 37 | 2026-11-16 00:00:00-06 | 2026-11-30 | — |
+| 38 | 42 | 38 | 2026-11-16 00:00:00-06 | 2026-11-30 | — |
+| 39 | 11 | 39 | 2026-11-16 00:00:00-06 | 2026-11-30 | — |
+| 40 | 34 | 40 | 2026-11-16 00:00:00-06 | 2026-11-30 | — |
+| 41 | 26 | 5 | 2026-12-06 22:05:09.981726-06 | 2026-12-20 | — |
+| 42 | 48 | 6 | 2026-12-06 22:05:09.981726-06 | 2026-12-20 | — |
+| 43 | 50 | 7 | 2026-12-06 22:05:09.981726-06 | 2026-12-20 | — |
 
 ### late_fee (15 rows)
 
@@ -462,62 +475,60 @@ Times are shown in Central Time. A dash (—) indicates an empty optional field.
 
 | reservation_id | client_id | item_id | reservation_date | reservation_status |
 |---|---|---|---|---|
-| 1 | 1 | 6 | 2026-12-04 | available |
-| 2 | 2 | 46 | 2026-12-04 | available |
-| 3 | 3 | 5 | 2026-12-04 | available |
-| 4 | 4 | 44 | 2026-12-04 | available |
-| 5 | 5 | 26 | 2026-12-04 | fulfilled |
-| 6 | 6 | 48 | 2026-12-04 | fulfilled |
-| 7 | 7 | 50 | 2026-12-04 | fulfilled |
-| 8 | 8 | 33 | 2026-12-04 | cancelled |
-| 9 | 9 | 10 | 2026-12-04 | cancelled |
-| 10 | 10 | 27 | 2026-12-04 | cancelled |
-| 11 | 11 | 52 | 2026-12-04 | pending |
-| 12 | 12 | 7 | 2026-12-04 | pending |
-| 13 | 13 | 47 | 2026-12-04 | pending |
-| 14 | 14 | 12 | 2026-12-04 | pending |
-| 15 | 15 | 45 | 2026-12-04 | pending |
-| 16 | 16 | 23 | 2026-12-04 | pending |
-| 17 | 17 | 1 | 2026-12-04 | pending |
-| 18 | 18 | 42 | 2026-12-04 | pending |
-| 19 | 19 | 11 | 2026-12-04 | pending |
-| 20 | 20 | 34 | 2026-12-04 | pending |
+| 1 | 1 | 6 | 2026-12-05 | available |
+| 2 | 2 | 46 | 2026-12-05 | available |
+| 3 | 3 | 5 | 2026-12-05 | available |
+| 4 | 4 | 44 | 2026-12-05 | available |
+| 5 | 5 | 26 | 2026-12-05 | fulfilled |
+| 6 | 6 | 48 | 2026-12-05 | fulfilled |
+| 7 | 7 | 50 | 2026-12-05 | fulfilled |
+| 8 | 8 | 33 | 2026-12-05 | cancelled |
+| 9 | 9 | 10 | 2026-12-05 | cancelled |
+| 10 | 10 | 27 | 2026-12-05 | cancelled |
+| 11 | 11 | 52 | 2026-12-05 | pending |
+| 12 | 12 | 7 | 2026-12-05 | pending |
+| 13 | 13 | 47 | 2026-12-05 | pending |
+| 14 | 14 | 12 | 2026-12-05 | pending |
+| 15 | 15 | 45 | 2026-12-05 | pending |
+| 16 | 16 | 23 | 2026-12-05 | pending |
+| 17 | 17 | 1 | 2026-12-05 | pending |
+| 18 | 18 | 42 | 2026-12-05 | pending |
+| 19 | 19 | 11 | 2026-12-05 | pending |
+| 20 | 20 | 34 | 2026-12-05 | pending |
 
 ### notification (32 rows)
 
 | notification_id | client_id | loan_id | reservation_id | notification_type | message | creation_timestamp |
 |---|---|---|---|---|---|---|
-| 1 | 1 | — | 1 | reservation_available | Reserved item 6 is available for pickup. | 2026-12-05 20:25:58.675542-06 |
-| 2 | 2 | — | 2 | reservation_available | Reserved item 46 is available for pickup. | 2026-12-05 20:25:58.675542-06 |
-| 3 | 3 | — | 3 | reservation_available | Reserved item 5 is available for pickup. | 2026-12-05 20:25:58.675542-06 |
-| 4 | 4 | — | 4 | reservation_available | Reserved item 44 is available for pickup. | 2026-12-05 20:25:58.675542-06 |
-| 5 | 5 | — | 5 | reservation_available | Reserved item 26 is available for pickup. | 2026-12-05 20:25:58.675542-06 |
-| 6 | 6 | — | 6 | reservation_available | Reserved item 48 is available for pickup. | 2026-12-05 20:25:58.675542-06 |
-| 7 | 7 | — | 7 | reservation_available | Reserved item 50 is available for pickup. | 2026-12-05 20:25:58.675542-06 |
-| 8 | 36 | 36 | — | overdue | Item 23 is due on 2026-11-29. | 2026-12-03 00:00:00-06 |
-| 9 | 37 | 37 | — | overdue | Item 1 is due on 2026-11-29. | 2026-12-03 00:00:00-06 |
-| 10 | 38 | 38 | — | overdue | Item 42 is due on 2026-11-29. | 2026-12-03 00:00:00-06 |
-| 11 | 39 | 39 | — | overdue | Item 11 is due on 2026-11-29. | 2026-12-03 00:00:00-06 |
-| 12 | 40 | 40 | — | overdue | Item 34 is due on 2026-11-29. | 2026-12-03 00:00:00-06 |
-| 13 | 37 | 37 | — | overdue | Item 1 is due on 2026-11-29. | 2026-12-04 00:00:00-06 |
-| 14 | 38 | 38 | — | overdue | Item 42 is due on 2026-11-29. | 2026-12-04 00:00:00-06 |
-| 15 | 40 | 40 | — | overdue | Item 34 is due on 2026-11-29. | 2026-12-04 00:00:00-06 |
-| 16 | 35 | 35 | — | upcoming_due | Item 45 is due on 2026-12-07. | 2026-12-04 00:00:00-06 |
-| 17 | 36 | 36 | — | overdue | Item 23 is due on 2026-11-29. | 2026-12-04 00:00:00-06 |
-| 18 | 32 | 32 | — | upcoming_due | Item 7 is due on 2026-12-07. | 2026-12-04 00:00:00-06 |
-| 19 | 39 | 39 | — | overdue | Item 11 is due on 2026-11-29. | 2026-12-04 00:00:00-06 |
-| 20 | 31 | 31 | — | upcoming_due | Item 52 is due on 2026-12-07. | 2026-12-04 00:00:00-06 |
-| 21 | 33 | 33 | — | upcoming_due | Item 47 is due on 2026-12-07. | 2026-12-04 00:00:00-06 |
-| 22 | 34 | 34 | — | upcoming_due | Item 12 is due on 2026-12-07. | 2026-12-04 00:00:00-06 |
-| 23 | 37 | 37 | — | overdue | Item 1 is due on 2026-11-29. | 2026-12-05 00:00:00-06 |
-| 24 | 38 | 38 | — | overdue | Item 42 is due on 2026-11-29. | 2026-12-05 00:00:00-06 |
-| 25 | 40 | 40 | — | overdue | Item 34 is due on 2026-11-29. | 2026-12-05 00:00:00-06 |
-| 26 | 35 | 35 | — | upcoming_due | Item 45 is due on 2026-12-07. | 2026-12-05 00:00:00-06 |
-| 27 | 36 | 36 | — | overdue | Item 23 is due on 2026-11-29. | 2026-12-05 00:00:00-06 |
-| 28 | 32 | 32 | — | upcoming_due | Item 7 is due on 2026-12-07. | 2026-12-05 00:00:00-06 |
-| 29 | 39 | 39 | — | overdue | Item 11 is due on 2026-11-29. | 2026-12-05 00:00:00-06 |
-| 30 | 31 | 31 | — | upcoming_due | Item 52 is due on 2026-12-07. | 2026-12-05 00:00:00-06 |
-| 31 | 33 | 33 | — | upcoming_due | Item 47 is due on 2026-12-07. | 2026-12-05 00:00:00-06 |
-| 32 | 34 | 34 | — | upcoming_due | Item 12 is due on 2026-12-07. | 2026-12-05 00:00:00-06 |
-
-**Total rows across the seven tables: 223.**
+| 1 | 1 | — | 1 | reservation_available | Reserved item 6 is available for pickup. | 2026-12-06 22:05:09.981726-06 |
+| 2 | 2 | — | 2 | reservation_available | Reserved item 46 is available for pickup. | 2026-12-06 22:05:09.981726-06 |
+| 3 | 3 | — | 3 | reservation_available | Reserved item 5 is available for pickup. | 2026-12-06 22:05:09.981726-06 |
+| 4 | 4 | — | 4 | reservation_available | Reserved item 44 is available for pickup. | 2026-12-06 22:05:09.981726-06 |
+| 5 | 5 | — | 5 | reservation_available | Reserved item 26 is available for pickup. | 2026-12-06 22:05:09.981726-06 |
+| 6 | 6 | — | 6 | reservation_available | Reserved item 48 is available for pickup. | 2026-12-06 22:05:09.981726-06 |
+| 7 | 7 | — | 7 | reservation_available | Reserved item 50 is available for pickup. | 2026-12-06 22:05:09.981726-06 |
+| 8 | 36 | 36 | — | overdue | Item 23 is due on 2026-11-30. | 2026-12-04 00:00:00-06 |
+| 9 | 37 | 37 | — | overdue | Item 1 is due on 2026-11-30. | 2026-12-04 00:00:00-06 |
+| 10 | 38 | 38 | — | overdue | Item 42 is due on 2026-11-30. | 2026-12-04 00:00:00-06 |
+| 11 | 39 | 39 | — | overdue | Item 11 is due on 2026-11-30. | 2026-12-04 00:00:00-06 |
+| 12 | 40 | 40 | — | overdue | Item 34 is due on 2026-11-30. | 2026-12-04 00:00:00-06 |
+| 13 | 37 | 37 | — | overdue | Item 1 is due on 2026-11-30. | 2026-12-05 00:00:00-06 |
+| 14 | 38 | 38 | — | overdue | Item 42 is due on 2026-11-30. | 2026-12-05 00:00:00-06 |
+| 15 | 40 | 40 | — | overdue | Item 34 is due on 2026-11-30. | 2026-12-05 00:00:00-06 |
+| 16 | 35 | 35 | — | upcoming_due | Item 45 is due on 2026-12-08. | 2026-12-05 00:00:00-06 |
+| 17 | 36 | 36 | — | overdue | Item 23 is due on 2026-11-30. | 2026-12-05 00:00:00-06 |
+| 18 | 32 | 32 | — | upcoming_due | Item 7 is due on 2026-12-08. | 2026-12-05 00:00:00-06 |
+| 19 | 39 | 39 | — | overdue | Item 11 is due on 2026-11-30. | 2026-12-05 00:00:00-06 |
+| 20 | 31 | 31 | — | upcoming_due | Item 52 is due on 2026-12-08. | 2026-12-05 00:00:00-06 |
+| 21 | 33 | 33 | — | upcoming_due | Item 47 is due on 2026-12-08. | 2026-12-05 00:00:00-06 |
+| 22 | 34 | 34 | — | upcoming_due | Item 12 is due on 2026-12-08. | 2026-12-05 00:00:00-06 |
+| 23 | 37 | 37 | — | overdue | Item 1 is due on 2026-11-30. | 2026-12-06 00:00:00-06 |
+| 24 | 38 | 38 | — | overdue | Item 42 is due on 2026-11-30. | 2026-12-06 00:00:00-06 |
+| 25 | 40 | 40 | — | overdue | Item 34 is due on 2026-11-30. | 2026-12-06 00:00:00-06 |
+| 26 | 35 | 35 | — | upcoming_due | Item 45 is due on 2026-12-08. | 2026-12-06 00:00:00-06 |
+| 27 | 36 | 36 | — | overdue | Item 23 is due on 2026-11-30. | 2026-12-06 00:00:00-06 |
+| 28 | 32 | 32 | — | upcoming_due | Item 7 is due on 2026-12-08. | 2026-12-06 00:00:00-06 |
+| 29 | 39 | 39 | — | overdue | Item 11 is due on 2026-11-30. | 2026-12-06 00:00:00-06 |
+| 30 | 31 | 31 | — | upcoming_due | Item 52 is due on 2026-12-08. | 2026-12-06 00:00:00-06 |
+| 31 | 33 | 33 | — | upcoming_due | Item 47 is due on 2026-12-08. | 2026-12-06 00:00:00-06 |
+| 32 | 34 | 34 | — | upcoming_due | Item 12 is due on 2026-12-08. | 2026-12-06 00:00:00-06 |
