@@ -1,0 +1,44 @@
+membership_type,item_id,title,item_type,borrow_count
+Premium,63,The Great Gatsby,book,1
+Premium,64,1984,book,1
+Premium,67,The Hunger Games,book,1
+Premium,72,The Giver,book,1
+Premium,73,Atomic Habits,book,1
+Premium,83,Interstellar,digital_media,1
+Premium,88,Jurassic Park,digital_media,1
+Premium,91,Gladiator,digital_media,1
+Premium,93,Free Solo,digital_media,1
+Premium,94,The Last Dance,digital_media,1
+Premium,105,TIME,magazine,1
+Premium,109,Sports Illustrated,magazine,1
+Standard,69,Dune,book,1
+Standard,71,The Road,book,1
+Standard,74,Deep Work,book,1
+Standard,75,The Psychology of Money,book,1
+Standard,84,Inception,digital_media,1
+Standard,87,Avatar,digital_media,1
+Standard,88,Jurassic Park,digital_media,1
+Standard,90,The Matrix,digital_media,1
+Standard,103,National Geographic,magazine,1
+Standard,107,Forbes,magazine,1
+Standard,108,Forbes,magazine,1
+Standard,110,Sports Illustrated,magazine,1
+Standard,112,Wired,magazine,1
+Standard,113,Popular Mechanics,magazine,1
+Student,65,The Hobbit,book,1
+Student,66,To Kill a Mockingbird,book,1
+Student,68,The Martian,book,1
+Student,70,The Alchemist,book,1
+Student,76,Steve Jobs,book,1
+Student,85,The Dark Knight,digital_media,1
+Student,86,Titanic,digital_media,1
+Student,89,The Social Network,digital_media,1
+Student,92,Oppenheimer,digital_media,1
+Student,95,Planet Earth,digital_media,1
+Student,96,Blue Planet II,digital_media,1
+Student,104,National Geographic,magazine,1
+Student,106,TIME,magazine,1
+Student,110,Sports Illustrated,magazine,1
+Student,111,Wired,magazine,1
+Student,112,Wired,magazine,1
+Student,114,Popular Mechanics,magazine,1

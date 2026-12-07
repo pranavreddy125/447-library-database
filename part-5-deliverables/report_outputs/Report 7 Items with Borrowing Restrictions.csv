@@ -1,0 +1,7 @@
+item_id,title,item_type,availability_status,borrowing_restricted
+81,Educated,book,available,true
+82,A Brief History of Time,book,available,true
+101,Cosmos,digital_media,available,true
+102,The Vietnam War,digital_media,available,true
+121,Discover,magazine,available,true
+122,Discover,magazine,available,true

@@ -1,0 +1,11 @@
+reservation_id,client_id,first_name,last_name,item_id,title,reservation_date,reservation_status,days_waiting
+33,65,James,Garcia,114,Popular Mechanics,2026-11-27,pending,9
+34,66,Noah,Thomas,69,Dune,2026-11-27,pending,9
+35,67,Alex,Miller,109,Sports Illustrated,2026-11-27,pending,9
+36,68,David,Williams,74,Deep Work,2026-11-27,pending,9
+37,69,David,Taylor,107,Forbes,2026-11-27,pending,9
+38,70,Ava,Wilson,85,The Dark Knight,2026-11-27,pending,9
+39,71,Liam,Lewis,63,The Great Gatsby,2026-11-27,pending,9
+40,72,Ethan,Williams,104,National Geographic,2026-11-27,pending,9
+41,73,Mia,Hall,73,Atomic Habits,2026-11-27,pending,9
+42,74,Chloe,Miller,96,Blue Planet II,2026-11-27,pending,9
