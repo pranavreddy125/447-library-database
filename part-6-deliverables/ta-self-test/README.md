@@ -111,7 +111,18 @@ psql -X -d part5_test_part6_ta
 
 ## Optional hosted view
 
-If you prefer to browse existing hosted sample records, ask the team for an invitation. Accept it using the invited account, open [447 DB on Supabase](https://supabase.com/dashboard/project/kaidjgcquieybtmtulyx), and select **Table Editor → library** or open **SQL Editor** to run read-only queries. Use the local setup above to try write scenarios.
+1. Open the Supabase invitation sent to your KU email and accept it within 24 hours. Sign in with the same email address the invitation was sent to. If the invitation has expired, ask the team to resend it or use the local setup above.
+2. Open [447 DB on Supabase](https://supabase.com/dashboard/project/kaidjgcquieybtmtulyx) in the **EECS 447 db prj** organization. In **Table Editor**, choose **`library`** in the schema selector and open **`library_item`** to browse the hosted catalog.
+3. Open **SQL Editor → New Query**, paste the query below, and select **Run**. It returns five catalog rows with their item types and availability.
+
+```sql
+SELECT item_id, title, item_type, availability_status
+FROM library.library_item
+ORDER BY item_id
+LIMIT 5;
+```
+
+For more examples, copy a search or report from the [Part 5 query pack](../../part-5-deliverables/sql/05_queries_reports.sql) into SQL Editor. Use the shared dashboard for browsing and read-only queries. The local setup above supports checkout, return, record changes, and the complete verification suite.
 
 These screenshots show how the team browsed the catalog and ran a title search in Supabase. The hosted sample IDs can differ from the IDs in your local seed.
 
