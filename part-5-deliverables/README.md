@@ -4,7 +4,7 @@ The database runs on PostgreSQL. For a local build from a GitHub download, follo
 the [reproducible testing guide](docs/reproducible_testing.md). The team can also
 inspect the `library` schema in the shared Supabase project.
 
-See the [Part 5 report draft](report/PART_5_REPORT.md) for the printed schema, table contents, and test results. Catalog search and report results are pending.
+See the [Part 5 report](report/PART_5_REPORT.md) for the printed schema, table contents, and test results. Catalog search and report results are pending.
 
 ## Fresh setup
 
