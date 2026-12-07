@@ -6,8 +6,6 @@ EECS 447 — Part 5: Physical Database, Data Population, and Testing
 
 **Repository** `https://github.com/pranavreddy125/447-library-database`
 
-> **Draft.** Mo’s search and report outputs, report timings, and the final integrated check are pending.
-
 ## 1. Introduction
 
 ### Project Overview
