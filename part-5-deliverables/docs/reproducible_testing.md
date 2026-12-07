@@ -75,12 +75,22 @@ the seed counts remain unchanged.
 
 ## Report-query results
 
-Mo's search/report SQL and expected outputs were not present when this test
-package was prepared. Once those files are available, run them against the same
-database and commit, compare the actual results with Mo's expected outputs, and
-record each report's elapsed time and parameters in
-`evidence/test_results/`. The timing from `run_checks.py` measures the data
-validation SQL only; it is not a substitute for report timings.
+Run the read-only search and reports on the local seeded database. The comments
+in the SQL mark where to change filters, client IDs, dates, or the reporting month.
+By default the date and month use the Chicago calendar.
+
+```sh
+psql -X -v ON_ERROR_STOP=1 -P pager=off -d "$PGDATABASE" -c '\timing on' \
+  -f part-5-deliverables/sql/05_queries_reports.sql
+psql -X -v ON_ERROR_STOP=1 -P pager=off -d "$PGDATABASE" \
+  -f part-5-deliverables/sql/06_print_tables.sql
+```
+
+The [report results](../evidence/report_outputs/report_results.txt) record the
+inputs, output checks, and query timings from the local verification run. The
+table printout contains 223 rows across the seven tables. Because the seed dates
+are relative to the load date, use dates from your own seed run when reproducing
+date-sensitive examples.
 
 ## Dispose of the test database
 

@@ -1,0 +1,190 @@
+Part 5 catalog search and report results
+PostgreSQL 17.11 | Fresh local seed | 2026-12-06 America/Chicago
+Expected results were derived independently from the seven table printouts and compared with query results.
+Execution times are PostgreSQL EXPLAIN ANALYZE execution time on the 223-row seed.
+
+Catalog search
+Input: title dune
+Expected: 1 rows with independently checked IDs, counts or calculations
+Actual: 1 rows | PASS | 0.079 ms
+item_id,title,author_creator,item_type,availability_status
+7,Dune,Frank Herbert,book,on_loan
+
+Report 1 available items
+Input: all item types and genres
+Expected: 40 rows with independently checked IDs, counts or calculations
+Actual: 40 rows | PASS | 0.384 ms
+item_id,title,item_type,genre,borrowing_restricted,last_borrowed_date
+14,Steve Jobs,book,Biography,f,2026-11-06
+2,1984,book,Dystopian,f,2026-11-06
+8,The Alchemist,book,Fantasy,f,2026-11-06
+3,The Hobbit,book,Fantasy,f,2026-11-06
+9,The Road,book,Fiction,f,2026-11-06
+4,To Kill a Mockingbird,book,Fiction,f,2026-11-06
+13,The Psychology of Money,book,Finance,f,2026-11-06
+19,Educated,book,Memoir,t,
+18,Gone Girl,book,Mystery,f,
+17,The Silent Patient,book,Mystery,f,
+20,A Brief History of Time,book,Science,t,
+15,Clean Code,book,Technology,f,
+16,The Pragmatic Programmer,book,Technology,f,
+29,Gladiator,digital_media,Action,f,2026-11-06
+31,Free Solo,digital_media,Documentary,f,2026-11-06
+30,Oppenheimer,digital_media,History,f,2026-11-06
+38,Sapiens Audiobook,digital_media,History,f,
+40,The Vietnam War,digital_media,History,t,
+36,Becoming Audiobook,digital_media,Memoir,f,
+35,Our Planet,digital_media,Nature,f,
+24,Titanic,digital_media,Romance,f,2026-11-06
+39,Cosmos,digital_media,Science,t,
+25,Avatar,digital_media,Science Fiction,f,2026-11-06
+22,Inception,digital_media,Science Fiction,f,2026-11-06
+21,Interstellar,digital_media,Science Fiction,f,2026-11-06
+28,The Matrix,digital_media,Science Fiction,f,2026-11-06
+37,Atomic Habits Audiobook,digital_media,Self Help,f,
+32,The Last Dance,digital_media,Sports,f,2026-11-06
+59,Discover,magazine,,t,
+60,Discover,magazine,,t,
+57,Fortune,magazine,,f,
+58,Fortune,magazine,,f,
+41,National Geographic,magazine,,f,2026-11-06
+51,Popular Mechanics,magazine,,f,2026-11-06
+53,Scientific American,magazine,,f,
+54,Scientific American,magazine,,f,
+43,TIME,magazine,,f,2026-11-06
+55,Vogue,magazine,,f,
+56,Vogue,magazine,,f,
+49,Wired,magazine,,f,2026-11-06
+
+Report 2 overdue items and fees
+Input: as of 2026-12-06 Chicago
+Expected: 5 rows with independently checked IDs, counts or calculations
+Actual: 5 rows | PASS | 0.168 ms
+loan_id,title,client_id,first_name,last_name,due_date,days_overdue,calculated_fee
+36,The Dark Knight,36,Emily,Moore,2026-11-30,6,0.90
+37,The Great Gatsby,37,Liam,Jones,2026-11-30,6,0.60
+38,National Geographic,38,Alex,Davis,2026-11-30,6,0.90
+39,Atomic Habits,39,Grace,Lewis,2026-11-30,6,0.60
+40,Blue Planet II,40,Chloe,Martin,2026-11-30,6,0.90
+
+Report 3a client borrowing history
+Input: client 19
+Expected: 1 rows with independently checked IDs, counts or calculations
+Actual: 1 rows | PASS | 0.373 ms
+loan_id,title,item_type,checkout_time,due_date,return_time
+19,The Last Dance,digital_media,2026-11-06 00:00:00,2026-11-20,2026-11-26 00:00:00
+
+Report 3b client unpaid fees
+Input: client 19
+Expected: 1 rows with independently checked IDs, counts or calculations
+Actual: 1 rows | PASS | 0.215 ms
+fee_id,loan_id,title,amount_owed,amount_paid,unpaid_balance
+9,19,The Last Dance,0.60,0.30,0.30
+
+Report 3c client reservations
+Input: client 19
+Expected: 1 rows with independently checked IDs, counts or calculations
+Actual: 1 rows | PASS | 1.285 ms
+reservation_id,title,reservation_date,reservation_status
+19,Atomic Habits,2026-12-05,pending
+
+Report 4 most borrowed items by current membership
+Input: current membership categories and full loan history
+Expected: 43 rows with independently checked IDs, counts or calculations
+Actual: 43 rows | PASS | 1.406 ms
+membership_type,item_id,title,loan_count
+Premium,1,The Great Gatsby,1
+Premium,2,1984,1
+Premium,5,The Hunger Games,1
+Premium,10,The Giver,1
+Premium,11,Atomic Habits,1
+Premium,21,Interstellar,1
+Premium,26,Jurassic Park,1
+Premium,29,Gladiator,1
+Premium,31,Free Solo,1
+Premium,32,The Last Dance,1
+Premium,43,TIME,1
+Premium,47,Sports Illustrated,1
+Standard,7,Dune,1
+Standard,9,The Road,1
+Standard,12,Deep Work,1
+Standard,13,The Psychology of Money,1
+Standard,22,Inception,1
+Standard,25,Avatar,1
+Standard,26,Jurassic Park,1
+Standard,28,The Matrix,1
+Standard,41,National Geographic,1
+Standard,45,Forbes,1
+Standard,46,Forbes,1
+Standard,48,Sports Illustrated,1
+Standard,50,Wired,1
+Standard,51,Popular Mechanics,1
+Student,3,The Hobbit,1
+Student,4,To Kill a Mockingbird,1
+Student,6,The Martian,1
+Student,8,The Alchemist,1
+Student,14,Steve Jobs,1
+Student,23,The Dark Knight,1
+Student,24,Titanic,1
+Student,27,The Social Network,1
+Student,30,Oppenheimer,1
+Student,33,Planet Earth,1
+Student,34,Blue Planet II,1
+Student,42,National Geographic,1
+Student,44,TIME,1
+Student,48,Sports Illustrated,1
+Student,49,Wired,1
+Student,50,Wired,1
+Student,52,Popular Mechanics,1
+
+Report 5a monthly loan count
+Input: month starting 2026-12-01 Chicago
+Expected: 1 rows with independently checked IDs, counts or calculations
+Actual: 1 rows | PASS | 0.069 ms
+month_start,total_loans
+2026-12-01,13
+
+Report 5b most popular items for the selected month
+Input: month starting 2026-12-01 Chicago
+Expected: 3 rows with independently checked IDs, counts or calculations
+Actual: 3 rows | PASS | 0.126 ms
+item_id,title,loan_count
+26,Jurassic Park,2
+48,Sports Illustrated,2
+50,Wired,2
+
+Report 6 pending reservations
+Input: as of 2026-12-06 Chicago
+Expected: 10 rows with independently checked IDs, counts or calculations
+Actual: 10 rows | PASS | 0.222 ms
+reservation_id,title,client_id,first_name,last_name,reservation_date,days_waiting
+11,Popular Mechanics,11,James,Garcia,2026-12-05,1
+12,Dune,12,Noah,Thomas,2026-12-05,1
+13,Sports Illustrated,13,Alex,Miller,2026-12-05,1
+14,Deep Work,14,David,Williams,2026-12-05,1
+15,Forbes,15,David,Taylor,2026-12-05,1
+16,The Dark Knight,16,Ava,Wilson,2026-12-05,1
+17,The Great Gatsby,17,Liam,Lewis,2026-12-05,1
+18,National Geographic,18,Ethan,Williams,2026-12-05,1
+19,Atomic Habits,19,Mia,Hall,2026-12-05,1
+20,Blue Planet II,20,Chloe,Miller,2026-12-05,1
+
+Report 7 items with borrowing restrictions
+Input: all item types and availability statuses
+Expected: 6 rows with independently checked IDs, counts or calculations
+Actual: 6 rows | PASS | 0.100 ms
+item_id,title,item_type,availability_status
+19,Educated,book,available
+20,A Brief History of Time,book,available
+39,Cosmos,digital_media,available
+40,The Vietnam War,digital_media,available
+59,Discover,magazine,available
+60,Discover,magazine,available
+
+Edge checks | PASS
+Creator and item-type search; no-match search; magazine and genre filters; last-borrowed dates;
+due-today exclusion; empty client activity and unpaid subtotal; membership and monthly ties;
+empty month; Chicago month boundaries (three temporary loans, rolled back); future reservations excluded.
+
+Client 19 unpaid balance total: $0.30
+Seed baseline preserved: 223 rows; 41 data checks passed. PostgreSQL acceptance suite: 8 passed.
