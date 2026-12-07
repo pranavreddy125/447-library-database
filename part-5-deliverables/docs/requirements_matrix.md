@@ -64,13 +64,13 @@ Maps each Part 2 requirement ([PART_2_REQUIREMENTS.md](../../part-2-deliverables
 | DC-4 | Loans, reservations, notifications, and fees reference existing records | Foreign keys with ON DELETE RESTRICT (01) | T5 unknown IDs rejected; V 5 reference checks = 0 | Pass |
 | DC-5 | Due date and return not before checkout | `valid_due_date`, `valid_return` (01) | T2 invalid due date rejected; V date checks = 0 | Pass |
 | DC-6 | Required attributes present; ISBN optional and not unique | NOT NULL + nonblank CHECKs, `applicable_item_fields`, ISBN format CHECK with no UNIQUE (01) | S4, S6; schema DDL | Pass |
-| DC-7 | Fee totals and last-borrowed date are derived, not stored | No stored totals columns; computed in reports | Schema DDL; R client activity | Pass (report pending Mo) |
+| DC-7 | Fee totals and last-borrowed date are derived, not stored | Totals and last-borrowed date can be derived from fee and loan records | Schema DDL; R client activity and loan-history check | Schema verified; output checks pending Mo |
 
 ## Non-functional
 
 | ID | Requirement (Part 5 brief) | Evidence | Status |
 |---|---|---|---|
-| NF-1 | Queries and reports produce correct results | V 41/41; T1–T8 8/8; R comparison by Dani | Pending reports and final integrated run |
+| NF-1 | Queries and reports produce correct results | V 41/41; T1–T8 8/8; R expected and actual results compared by Mo | Pending reports and final integrated run |
 | NF-2 | Handles unexpected input without crashing | T2, T3, T5, S1–S8; recovery after rejection in T2, T3, T5, S8 | Pass |
 | NF-3 | Performs well | Validation 0.042 s; full suite 3.611 s including a deliberate concurrency wait | Pending report timings |
 | NF-4 | Simultaneous checkouts cannot exceed limits | `lock_writes` advisory lock; T7 | Pass |
